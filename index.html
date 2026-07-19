@@ -6,29 +6,8 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-
-<title>Arjun & Meghana | Wedding Invitation</title>
-
 <meta name="theme-color" content="#f0e6cf" />
-<meta name="description" content="Together with our families, we joyfully invite you to celebrate our wedding on 25th July 2026.">
-
-<!-- Open Graph -->
-<meta property="og:title" content="Arjun ❤️ Meghana | Wedding Invitation">
-<meta property="og:description" content="Together with our families, we joyfully invite you to celebrate our wedding on 25th July 2026.">
-<meta property="og:image" content="https://mahadev71097.github.io/wedding-website-01/assets/images/preview.jpg">
-<meta property="og:image:secure_url" content="https://mahadev71097.github.io/wedding-website-01/assets/images/preview.jpg">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:type" content="image/jpeg">
-<meta property="og:url" content="https://mahadev71097.github.io/wedding-website-01/">
-<meta property="og:type" content="website">
-<meta property="og:site_name" content="Arjun & Meghana Wedding">
-
-<!-- Twitter / X -->
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Arjun ❤️ Meghana | Wedding Invitation">
-<meta name="twitter:description" content="Together with our families, we joyfully invite you to celebrate our wedding on 25th July 2026.">
-<meta name="twitter:image" content="https://mahadev71097.github.io/wedding-website-01/assets/images/preview.jpg">
+<title>Arjun & Meghana | Wedding Invitation</title>
 
 <!--
   =========================================================================
@@ -132,6 +111,14 @@
     --frame-height: min(100dvh, calc(100vw * 16 / 9));
   }
 
+  @media (max-width: 700px) {
+    :root {
+      /* Matches #app-frame's mobile override above — sections must stay
+         in sync with the frame's real height or gaps reappear. */
+      --frame-height: 100dvh;
+    }
+  }
+
   /* =======================================================================
      APP FRAME — locks the entire site to a true 9:16 canvas.
      On phones (already ~9:16) it fills the screen naturally.
@@ -176,6 +163,23 @@
        is much narrower than the viewport. */
     container-type: inline-size;
     container-name: app-frame;
+  }
+
+  /* On phone-width viewports, fill the ACTUAL device screen exactly,
+     edge-to-edge — rather than locking to a strict 9:16 box. Real phones
+     are never exactly 9:16 (commonly ~19.5:9 or taller), so the strict
+     lock left a thin sliver of the outer backdrop visible at the top or
+     bottom. The nice centered "phone frame" preview (with visible
+     backdrop around it) is a desktop-only presentation; on an actual
+     phone the site should simply BE the whole screen. */
+  @media (max-width: 700px) {
+    #app-frame {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      aspect-ratio: unset;
+      box-shadow: none;
+    }
   }
 
   /* Every top-level section sits inside #site-content. We deliberately do
@@ -310,6 +314,11 @@
     display: flex;
     align-items: center;
     justify-content: center;
+    transition: transform 0.12s ease-out;
+  }
+
+  #tap-button:active .tap-button-ring {
+    transform: scale(0.9);
   }
 
   #tap-button .tap-button-ring img {
@@ -573,8 +582,8 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 40px 28px 56px;
-    gap: 18px;
+    padding: 32px 28px 44px;
+    gap: 15px;
   }
 
   /* --- Top ornamental emblem --- */
@@ -1244,12 +1253,12 @@
   .gallery-carousel {
     position: relative;
     width: 100%;
-    height: 340px;   /* +30% vs previous 260px — more room for the arc */
-    margin: 6px 0 34px;
+    height: 380px;   /* was 340px — using the freed-up upper space too */
+    margin: 4px 0 30px;
     /* Real 3D perspective so rotateY reads as cards turning toward you,
        not a flat 2D skew — this is what makes it feel like a wheel. */
     perspective: 1000px;
-    perspective-origin: 50% 42%;
+    perspective-origin: 50% 38%;
     touch-action: pan-y;
   }
 
@@ -1262,11 +1271,11 @@
   .gallery-card {
     position: absolute;
     left: 50%;
-    top: 50%;
-    width: 142px;    /* was 118px (+20%) */
-    height: 212px;   /* was 176px (+20%) */
-    margin-left: -71px;
-    margin-top: -106px;
+    top: 42%;    /* was 50% — cards now sit higher, using the freed space above */
+    width: 150px;    /* was 142px */
+    height: 224px;   /* was 212px */
+    margin-left: -75px;
+    margin-top: -112px;
     will-change: transform, opacity;
     transform-style: preserve-3d;
     cursor: pointer;
@@ -1277,8 +1286,10 @@
     height: 100%;
     border-radius: 32px;
     overflow: hidden;
-    border: 2px solid var(--color-gold);
-    background: var(--color-ivory-deep);
+    border: 2px solid transparent;
+    background:
+      linear-gradient(var(--color-ivory-deep), var(--color-ivory-deep)) padding-box,
+      linear-gradient(135deg, #f3dfa0 0%, var(--color-gold) 40%, #a97e35 70%, #f3dfa0 100%) border-box;
     /* Shadow strength is driven by --depth (0 = far edge, 1 = center
        hero), set by JS every frame — built entirely from a custom
        property (not inline box-shadow) so hover/selected CSS states
@@ -1324,15 +1335,24 @@
     filter: brightness(0.75) saturate(0.9);
   }
 
-  .gallery-quote, .location-closing {
+  .gallery-quote {
     font-family: var(--font-heading);
     font-style: italic;
-    font-size: clamp(16px, 4.6cqw, 20px);
+    font-size: clamp(15px, 4.4cqw, 19px);
     line-height: 1.6;
     text-align: center;
     color: var(--color-text);
     max-width: 300px;
     text-shadow: 0 1px 4px rgba(74, 61, 42, 0.15);
+    /* Subtle backdrop so the quote stays readable regardless of how busy
+       the decorative artwork behind it gets (temple/kalash imagery) —
+       without this it was clashing directly with that art. */
+    background: rgba(255, 252, 245, 0.55);
+    backdrop-filter: blur(6px);
+    border-radius: 18px;
+    padding: 18px 20px;
+    margin-top: 10px;
+    box-shadow: 0 6px 20px rgba(74, 61, 42, 0.1);
   }
 
   .gallery-quote::before {
@@ -1352,8 +1372,8 @@
      heading sits near the top and the card fills the rest of the screen,
      per "keep everything visible within one screen". */
   .location-content-layer {
-    justify-content: flex-start;
-    padding-top: 34px;
+    justify-content: center;
+    padding-top: 0;
   }
 
   /* Heading — 40-50% smaller than other section headings, pulled up. */
@@ -1385,27 +1405,81 @@
     opacity: 0.9;
   }
 
-  /* --- The unified card --- */
+  /* --- The card: horizontal split, same visual language as .event-card
+     (identical border-radius, gold gradient border, layered shadow —
+     see .event-card for the source values this mirrors). Left = map
+     panel (~65%), right = venue info panel (~35%). --- */
   .location-premium-card {
+    position: relative;
+    display: flex;
+    align-items: stretch;
     width: 100%;
     max-width: 380px;
-    border-radius: 24px;
-    overflow: hidden;
+    min-height: 190px;
+    border-radius: 18px;
+    background: rgba(255, 252, 245, 0.62);
+    backdrop-filter: blur(8px);
     border: 1.5px solid transparent;
     background-image:
-      linear-gradient(rgba(255, 252, 245, 0.7), rgba(255, 252, 245, 0.7)),
+      linear-gradient(rgba(255, 252, 245, 0.62), rgba(255, 252, 245, 0.62)),
       linear-gradient(135deg, #f3dfa0 0%, var(--color-gold) 40%, #a97e35 70%, #f3dfa0 100%);
     background-origin: border-box;
     background-clip: padding-box, border-box;
-    box-shadow: 0 16px 40px rgba(74, 61, 42, 0.24), inset 0 1px 0 rgba(255,255,255,0.5);
+    box-shadow:
+      0 10px 30px rgba(74, 61, 42, 0.16),
+      0 2px 6px rgba(74, 61, 42, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+    overflow: hidden;
   }
 
-  /* Photo — the main element, clickable, with subtle parallax + hover zoom */
+  /* --- Left: map panel (~65%) --- */
+  .location-map-panel {
+    position: relative;
+    flex: 0 0 65%;
+    overflow: hidden;
+  }
+
+  .location-map-panel iframe {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    filter: sepia(6%) saturate(88%);
+  }
+
+  .location-map-pin {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    /* Tip of the pin sits exactly on the map's center point */
+    transform: translate(-50%, -92%);
+    width: 34px;
+    height: 34px;
+    pointer-events: none;
+    filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.35));
+  }
+  .location-map-pin svg { width: 100%; height: 100%; }
+
+  /* --- Right: compact venue-info panel (~35%) --- */
+  .location-info-panel {
+    flex: 0 0 35%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 12px 8px;
+    gap: 6px;
+  }
+
   .location-photo-wrap {
     position: relative;
     width: 100%;
-    height: 168px;
+    aspect-ratio: 1 / 1;
+    border-radius: 12px;
     overflow: hidden;
+    border: 1.5px solid var(--color-gold);
     cursor: pointer;
   }
 
@@ -1419,53 +1493,22 @@
   }
 
   @media (hover: hover) {
-    /* Composes with the parallax-bg custom-property transform (both
-       build the same translate3d(...,var(--px),...) scale(...) formula,
-       just with a slightly larger scale on hover — see .parallax-bg). */
     .location-photo-wrap:hover .location-photo {
-      transform: translate3d(0, var(--px, 0px), 0) scale(1.09);
+      transform: scale(1.08);
     }
     .location-photo-wrap:hover .location-expand-hint {
       opacity: 1;
     }
   }
 
-  /* Glassmorphism overlay for venue name + pin, bottom of the photo */
-  .location-photo-glass {
-    position: absolute;
-    left: 0; right: 0; bottom: 0;
-    padding: 14px 16px 12px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    background: linear-gradient(0deg, rgba(20,15,8,0.55) 0%, rgba(20,15,8,0.15) 70%, transparent 100%);
-    backdrop-filter: blur(3px);
-  }
-
-  .location-photo-glass .location-pin-icon {
-    width: 20px;
-    height: 20px;
-    color: #f5e6bd;
-    flex-shrink: 0;
-    filter: drop-shadow(0 1px 3px rgba(0,0,0,0.4));
-  }
-
-  .location-photo-glass .location-venue-name {
-    font-family: var(--font-heading);
-    font-size: 18px;
-    color: #fff8e8;
-    letter-spacing: 0.02em;
-    text-shadow: 0 2px 6px rgba(0,0,0,0.5);
-  }
-
   .location-expand-hint {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 30px;
-    height: 30px;
+    top: 5px;
+    right: 5px;
+    width: 20px;
+    height: 20px;
     border-radius: 50%;
-    background: rgba(20, 15, 8, 0.4);
+    background: rgba(20, 15, 8, 0.42);
     backdrop-filter: blur(4px);
     display: flex;
     align-items: center;
@@ -1474,72 +1517,76 @@
     opacity: 0.85;
     transition: opacity 0.3s ease;
   }
-  .location-expand-hint svg { width: 14px; height: 14px; }
+  .location-expand-hint svg { width: 10px; height: 10px; }
 
-  /* Every child in the card body shares the same 16px horizontal margin
-     and a uniform 14px vertical rhythm between elements — no ad-hoc
-     one-off spacing, so the whole card reads as evenly, deliberately
-     proportioned rather than assembled piecemeal. */
-  .location-card-body {
-    padding: 18px 16px 18px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
+  .location-venue-name {
+    font-family: var(--font-heading);
+    font-size: 13px;
+    line-height: 1.2;
+    color: var(--color-text);
+    letter-spacing: 0.01em;
+    text-shadow: 0 1px 3px rgba(74, 61, 42, 0.15);
   }
 
   .location-address {
     font-family: var(--font-poppins);
-    font-size: 12.5px;
-    line-height: 1.55;
+    font-size: 9.5px;
+    line-height: 1.4;
     color: var(--color-text);
-    opacity: 0.85;
-    text-align: center;
-    width: 100%;
-  }
-
-  /* Static decorative map — replaces the old live iframe embed, which
-     could show a "host not in allowlist" error under some network/proxy
-     setups (ad-blockers, corporate policies, X-Frame-Options). This is a
-     pure SVG graphic: zero network dependency, so it renders identically
-     everywhere, every time. */
-  .location-map-static {
-    width: 100%;
-    height: 96px;
-    border-radius: 12px;
-    overflow: hidden;
-    border: 1px solid rgba(184, 150, 79, 0.32);
-    background: linear-gradient(160deg, rgba(184, 150, 79, 0.07), rgba(184, 150, 79, 0.02));
-  }
-  .location-map-static svg {
-    width: 100%;
-    height: 100%;
-    display: block;
+    opacity: 0.8;
   }
 
   .location-maps-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
+    gap: 4px;
     width: 100%;
-    padding: 11px 20px;
-    border-radius: 30px;
+    padding: 7px 6px;
+    border-radius: 20px;
     border: 1px solid var(--color-gold);
     background: linear-gradient(160deg, rgba(184,150,79,0.14), rgba(184,150,79,0.05));
     font-family: var(--font-poppins);
-    font-size: 12px;
-    letter-spacing: 0.08em;
+    font-size: 8.5px;
+    letter-spacing: 0.02em;
     color: var(--color-gold-deep);
     text-decoration: none;
-    box-shadow: 0 4px 12px rgba(74, 61, 42, 0.18);
+    box-shadow: 0 3px 8px rgba(74, 61, 42, 0.16);
     transition: transform 0.3s var(--ease-soft), box-shadow 0.3s var(--ease-soft);
   }
   .location-maps-btn:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(74, 61, 42, 0.26);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 12px rgba(74, 61, 42, 0.24);
   }
-  .location-maps-btn svg { width: 15px; height: 15px; }
+  .location-maps-btn svg { width: 11px; height: 11px; flex-shrink: 0; }
+
+  /* =======================================================================
+     PRESS-ZOOM TACTILE FEEDBACK (site-wide)
+     Every button and the gallery/venue photos get a quick, snappy
+     scale-down on press/tap — like a native app button.
+  ======================================================================= */
+  #music-toggle:active {
+    transform: scale(0.88);
+    transition: transform 0.12s ease-out !important;
+  }
+
+  .location-maps-btn:active {
+    transform: scale(0.94);
+    transition: transform 0.12s ease-out !important;
+  }
+
+  .location-photo-wrap:active .location-photo {
+    transform: scale(0.95);
+    transition: transform 0.12s ease-out !important;
+  }
+
+  /* Gallery cards: press-feedback lives on the INNER element (consistent
+     with the existing hover/selected pattern) so it never fights the
+     outer element's per-frame JS-driven arc transform. */
+  .gallery-card:active .gallery-card-inner {
+    transform: scale(0.93);
+    transition: transform 0.12s ease-out !important;
+  }
 
   .location-closing {
     font-family: var(--font-sofia);
@@ -1560,7 +1607,7 @@
      via JS-computed transform — not a generic fade-in).
   ======================================================================= */
   .location-lightbox {
-    position: absolute;
+    position: fixed;
     inset: 0;
     z-index: 2000;
     display: none;
@@ -1854,6 +1901,7 @@
 
       <video id="splash-video"
              src="assets/video/splash.mp4"
+             poster="assets/images/poster/splash-poster.jpg"
              playsinline muted preload="auto"></video>
 
       <div id="splash-vignette"></div>
@@ -1989,12 +2037,11 @@
             <span class="hero-name hero-name-bride" id="hero-bride-name">Meghana</span>
           </div>
 
-          <img class="hero-divider-lotus reveal-fade-rise" src="assets/images/decorations/divider-lotus.png" alt="">
-
-          <div class="hero-tagline-text reveal-fade-rise" id="hero-tagline">Forever &amp; Always</div>
-
-          <img class="hero-divider-lotus reveal-fade-rise" src="assets/images/decorations/divider-lotus.png" alt="">
-
+          <!-- Moved higher up per feedback: was previously after tagline,
+               which put it well below where Hero's background image
+               ends, making it look disconnected/floating. Now sits
+               right after the names, while still within the visually
+               "alive" part of the section. -->
           <div class="hero-plaque reveal-pop" id="hero-plaque">
             <img src="assets/images/decorations/save-date-plaque.png" alt="">
             <div class="plaque-shimmer"></div>
@@ -2003,6 +2050,10 @@
               <span class="plaque-text-date" id="plaque-date-text"></span>
             </div>
           </div>
+
+          <img class="hero-divider-lotus reveal-fade-rise" src="assets/images/decorations/divider-lotus.png" alt="">
+
+          <div class="hero-tagline-text reveal-fade-rise" id="hero-tagline">Forever &amp; Always</div>
 
         </div>
 
@@ -2113,47 +2164,44 @@
             <div class="location-heading-sub" id="location-heading-sub"></div>
           </div>
 
-          <!-- Single unified premium card: photo (clickable -> lightbox)
-               with glassmorphism name/pin overlay, address, maps button,
-               and a small live map preview — all in one card, not stacked
-               separate blocks. -->
+          <!-- Single horizontal premium card, same visual language as the
+               Event cards (rounded corners, gold gradient border, layered
+               shadow) — split into a large map panel (left, ~65%) and a
+               compact venue-info panel (right, ~35%). -->
           <div class="location-premium-card reveal-fade-rise">
 
-            <div class="location-photo-wrap" id="location-photo-trigger" role="button" tabindex="0" aria-label="View venue photo full-screen">
-              <img class="location-photo parallax-bg" id="location-venue-photo" src="" alt="">
-              <div class="location-photo-glass">
-                <svg class="location-pin-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
-                  <circle cx="12" cy="9" r="2.4" stroke="currentColor" stroke-width="1.6"/>
+            <div class="location-map-panel">
+              <iframe id="location-map-iframe" src="" loading="lazy"
+                      referrerpolicy="no-referrer-when-downgrade"
+                      title="Venue map preview"></iframe>
+              <!-- Custom gold pin overlaid on the map, per reference —
+                   purely decorative UI on top of the embed. -->
+              <div class="location-map-pin" aria-hidden="true">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 22s8-7.4 8-13.5A8 8 0 1 0 4 8.5C4 14.6 12 22 12 22z"
+                        fill="url(#pinGold)" stroke="#8a6c33" stroke-width="0.6"/>
+                  <circle cx="12" cy="8.5" r="3.1" fill="#fff8e8"/>
+                  <defs>
+                    <linearGradient id="pinGold" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#f7e6b0"/>
+                      <stop offset="50%" stop-color="var(--color-gold)"/>
+                      <stop offset="100%" stop-color="#a97e35"/>
+                    </linearGradient>
+                  </defs>
                 </svg>
-                <div class="location-venue-name" id="location-venue-name"></div>
-              </div>
-              <div class="location-expand-hint">
-                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
               </div>
             </div>
 
-            <div class="location-card-body">
-              <div class="location-address" id="location-address"></div>
-
-              <!-- Static decorative map — no external embed/network call,
-                   so it can never show a blocked-host error like the
-                   Google Maps iframe did in some environments. Purely
-                   illustrative: a stylized pin-drop on soft road lines,
-                   matching the gold/cream theme exactly. -->
-              <div class="location-map-static" aria-hidden="true">
-                <svg viewBox="0 0 320 110" xmlns="http://www.w3.org/2000/svg">
-                  <path d="M0 30 Q80 10 160 32 T320 24" stroke="var(--color-gold)" stroke-width="1" fill="none" opacity="0.35"/>
-                  <path d="M0 70 Q90 90 170 68 T320 78" stroke="var(--color-gold)" stroke-width="1" fill="none" opacity="0.35"/>
-                  <path d="M60 0 Q80 55 55 110" stroke="var(--color-gold)" stroke-width="1" fill="none" opacity="0.3"/>
-                  <path d="M250 0 Q230 55 265 110" stroke="var(--color-gold)" stroke-width="1" fill="none" opacity="0.3"/>
-                  <path d="M160 0 V110" stroke="var(--color-gold)" stroke-width="0.75" fill="none" opacity="0.22" stroke-dasharray="2 4"/>
-                  <circle cx="160" cy="55" r="14" fill="var(--color-gold)" opacity="0.14"/>
-                  <path d="M160 42a13 13 0 0 1 13 13c0 9-13 24-13 24s-13-15-13-24a13 13 0 0 1 13-13z"
-                        fill="var(--color-gold)" stroke="#a97e35" stroke-width="1"/>
-                  <circle cx="160" cy="55" r="4.5" fill="#fffaf0"/>
-                </svg>
+            <div class="location-info-panel">
+              <div class="location-photo-wrap" id="location-photo-trigger" role="button" tabindex="0" aria-label="View venue photo full-screen">
+                <img class="location-photo" id="location-venue-photo" src="" alt="">
+                <div class="location-expand-hint">
+                  <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
               </div>
+
+              <div class="location-venue-name" id="location-venue-name"></div>
+              <div class="location-address" id="location-address"></div>
 
               <a class="location-maps-btn" id="location-maps-btn" href="#" target="_blank" rel="noopener">
                 <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.3" stroke="currentColor" stroke-width="1.5"/></svg>
@@ -2169,21 +2217,30 @@
       </section>
     </main>
 
-    <!-- =================================================================
-         VENUE PHOTO LIGHTBOX — full-screen, Apple-style zoom-open,
-         blurred/darkened backdrop, pinch-to-zoom + pan on mobile.
-         Lives outside <main> so it can overlay the entire frame.
-    ================================================================= -->
-    <div class="location-lightbox" id="location-lightbox" aria-hidden="true">
-      <div class="location-lightbox-backdrop"></div>
-      <button class="location-lightbox-close" id="location-lightbox-close" aria-label="Close">
-        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
-      </button>
-      <div class="location-lightbox-stage" id="location-lightbox-stage">
-        <img id="location-lightbox-img" src="" alt="">
-      </div>
-    </div>
+  </div>
 
+  <!-- =================================================================
+       VENUE PHOTO LIGHTBOX — full-screen, Apple-style zoom-open,
+       blurred/darkened backdrop, pinch-to-zoom + pan on mobile.
+       Deliberately a direct child of <body>, NOT nested inside
+       #app-frame: #app-frame has `contain: layout` (for scroll
+       performance), and properties like `contain`, `transform`, and
+       `filter` all cause position:fixed descendants to anchor to THAT
+       ancestor instead of the true viewport — which was the actual bug
+       (the lightbox appeared pinned near the top of the page's full
+       scroll content instead of over the guest's current scroll
+       position). Living outside #app-frame entirely avoids this class
+       of bug for good, regardless of what properties get added to
+       #app-frame or its descendants in the future.
+  ================================================================= -->
+  <div class="location-lightbox" id="location-lightbox" aria-hidden="true">
+    <div class="location-lightbox-backdrop"></div>
+    <button class="location-lightbox-close" id="location-lightbox-close" aria-label="Close">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+    </button>
+    <div class="location-lightbox-stage" id="location-lightbox-stage">
+      <img id="location-lightbox-img" src="" alt="">
+    </div>
   </div>
 
 <script>
@@ -2261,12 +2318,16 @@
       quote: "Every moment with you feels like magic. This is just the beginning of our forever.",
       // Replace these with real couple photos when ready. Uses the quote
       // photo as a placeholder for now so the layout is visible.
+      // Each photo is its own file (photo-1.jpg ... photo-5.jpg) — to add
+      // real couple photos later, just replace these files in
+      // assets/images/gallery/ using the SAME filenames; no code changes
+      // needed. Add more entries here too if you have more than 5 photos.
       photos: [
-        "assets/images/couple/quote-bg.jpg",
-        "assets/images/couple/quote-bg.jpg",
-        "assets/images/couple/quote-bg.jpg",
-        "assets/images/couple/quote-bg.jpg",
-        "assets/images/couple/quote-bg.jpg"
+        "assets/images/gallery/photo-1.jpg",
+        "assets/images/gallery/photo-2.jpg",
+        "assets/images/gallery/photo-3.jpg",
+        "assets/images/gallery/photo-4.jpg",
+        "assets/images/gallery/photo-5.jpg"
       ]
     },
     location: {
@@ -2277,6 +2338,13 @@
       mapsUrl: "https://maps.google.com/?q=The+Grand+Riverside+Bangalore",
       // Real venue photo — replace when you have one.
       venuePhoto: "assets/images/location/venue-photo.jpg",
+      // Basic Google Maps embed (no API key required). Edit the query to
+      // match the real venue once you have it. NOTE: some networks
+      // (corporate proxies, certain ad-blockers) block embedding
+      // maps.google.com and will show a "host not allowed" message
+      // inside this panel — that's a network-level restriction on the
+      // viewer's end, not a bug in the page itself.
+      mapEmbedUrl: "https://www.google.com/maps?q=Bangalore+Palace&output=embed",
       closingQuote: "Your presence will make our day truly special."
     }
     // Additional sections (rsvp, theme colors) will be added here as each
@@ -2338,16 +2406,11 @@
       console.error('[Splash] Quote background photo failed to load. Check that this file exists:', CONFIG.splash.quotePhotoSrc);
     });
 
-    // No poster image is used — force the video itself to paint its first
-    // frame as soon as it has enough data, so it appears instantly on load.
-    // The heart (and its names) are visible in this very first frame, so
-    // the names fade in here too — on load, not waiting for the tap.
-    video.addEventListener('loadeddata', () => {
-      if (video.currentTime === 0) {
-        video.currentTime = 0.01;
-      }
-      window.setTimeout(() => heartText.classList.add('is-visible'), 300);
-    });
+    // The poster attribute now guarantees the idle frame shows reliably on
+    // every device (including real mobile browsers, which often don't
+    // preload/paint video data without user interaction — unlike desktop).
+    // Heart text still fades in on load since the poster IS that frame.
+    window.setTimeout(() => heartText.classList.add('is-visible'), 300);
 
     let hasEntered = false;
 
@@ -2503,40 +2566,55 @@
       document.querySelectorAll('#hero-section, .content-section')
     );
 
+    // Cache each parallax element's parent section ONCE — calling
+    // .closest('section') on every element on every single scroll frame
+    // was needless repeated DOM traversal.
+    const parallaxPairs = Array.from(parallaxEls).map(el => ({
+      el,
+      parent: el.closest('section') || el.parentElement
+    }));
+
     let ticking = false;
 
     function updateOnScroll() {
       const frameRect = appFrame.getBoundingClientRect();
       const frameH = frameRect.height;
 
-      // Parallax — gentler 0.25 rate for a calmer, more premium drift.
-      parallaxEls.forEach(el => {
-        const parent = el.closest('section') || el.parentElement;
+      // ---- READ PHASE ----
+      // Every getBoundingClientRect() call is done FIRST, before any style
+      // is written. Interleaving reads and writes (as this used to do)
+      // forces the browser to run a synchronous layout recalculation on
+      // every single element in between — "layout thrashing" — which was
+      // the main cause of the scroll lag/stutter. Batching reads then
+      // writes means only one layout pass per frame, not one per element.
+      const parallaxData = parallaxPairs.map(({ parent }) => {
         const rect = parent.getBoundingClientRect();
-        const relativeTop = rect.top - frameRect.top;
-        const offset = relativeTop * 0.12;
-        el.style.setProperty('--px', `${offset.toFixed(1)}px`);
+        return (rect.top - frameRect.top) * 0.12;
       });
 
-      // Soft overlap fade: a section leaving through the top eases down to
-      // 85% opacity (not 0), so the outgoing and incoming sections overlap
-      // gently rather than one hard-cutting to black/blank.
-      fadeSections.forEach(section => {
+      const fadeData = fadeSections.map(section => {
         if (section.id === 'hero-section' && !section.classList.contains('is-visible')) {
-          return;
+          return null;
         }
         const rect = section.getBoundingClientRect();
         const top = rect.top - frameRect.top;
         const bottom = top + rect.height;
-
         let opacity = 1;
         if (bottom < frameH) {
-          // As the section's bottom rises from the full frame height up to
-          // the top edge, ease opacity from 1.0 down to 0.85.
           const progress = Math.max(0, Math.min(1, bottom / frameH));
           opacity = 0.85 + 0.15 * progress;
         }
-        section.style.opacity = opacity.toFixed(3);
+        return opacity;
+      });
+
+      // ---- WRITE PHASE ----
+      parallaxPairs.forEach(({ el }, i) => {
+        el.style.setProperty('--px', `${parallaxData[i].toFixed(1)}px`);
+      });
+
+      fadeSections.forEach((section, i) => {
+        if (fadeData[i] === null) return;
+        section.style.opacity = fadeData[i].toFixed(3);
       });
 
       ticking = false;
@@ -2651,7 +2729,7 @@
       brideName.addEventListener('transitionend', (e) => {
         if (e.propertyName === 'opacity') {
           // Start almost immediately after her name lands.
-          window.setTimeout(runPlaqueSequence, 0);
+          window.setTimeout(runPlaqueSequence, 150);
         }
       }, { once: true });
 
@@ -2695,7 +2773,7 @@
         // reveal to finish before playing the Save-the-Date sequence.
         window.setTimeout(() => {
           if (window.attachPlaqueTrigger) window.attachPlaqueTrigger();
-        }, 0);
+        }, 500);
       }, 1000);
     };
   }
@@ -2827,9 +2905,9 @@
 
     // ---- Tunable "wheel" geometry ------------------------------------------
     // Scaled up ~20-30% alongside the larger card/container sizes.
-    const SLOT_SPACING     = 138;   // px between slots along the arc
+    const SLOT_SPACING     = 122;   // was 138 — more overlap hides card-edge seams
     const ARC_DEPTH        = 40;    // how far side cards sink back/down
-    const ROTATE_Y_MAX     = 44;    // degrees — how much side cards turn in 3D
+    const ROTATE_Y_MAX     = 32;    // was 44 — less edge protrusion at this angle
     const HERO_SCALE       = 1.2;
     const SCALE_FALLOFF    = 0.156; // tuned so center:edge ratio ≈ 1.35x at ad≈2
     const MIN_SCALE        = 0.58;
@@ -2939,9 +3017,37 @@
       // respective event handlers, not here.
 
       render();
+      if (isCarouselVisible) {
+        rafId = requestAnimationFrame(loop);
+      } else {
+        rafId = null;
+      }
+    }
+
+    // The loop only runs while the carousel is actually on screen. This
+    // was previously running forever regardless of scroll position —
+    // a continuous per-frame animation loop competing with the page's
+    // scroll handling for main-thread time, even while the guest was
+    // scrolling through completely different sections (Events, Location,
+    // etc.). That contention was a real contributor to the reported
+    // scroll lag/stutter.
+    let isCarouselVisible = false;
+    const scrollRoot = document.getElementById('app-frame');
+    if ('IntersectionObserver' in window && scrollRoot) {
+      const visibilityObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          isCarouselVisible = entry.isIntersecting;
+          if (isCarouselVisible && rafId === null) {
+            lastTime = null; // avoid a large dt jump after being paused
+            rafId = requestAnimationFrame(loop);
+          }
+        });
+      }, { root: scrollRoot, threshold: 0.01 });
+      visibilityObserver.observe(carousel);
+    } else {
+      isCarouselVisible = true;
       rafId = requestAnimationFrame(loop);
     }
-    rafId = requestAnimationFrame(loop);
 
     function selectCard(i) {
       window.clearTimeout(resumeTimer);
@@ -3070,6 +3176,9 @@
       console.error('[Location] Venue photo failed to load:', CONFIG.location.venuePhoto);
     });
 
+    const mapFrame = document.getElementById('location-map-iframe');
+    mapFrame.src = CONFIG.location.mapEmbedUrl;
+
     initVenueLightbox();
   }
 
@@ -3109,7 +3218,6 @@
       zoomScale = 1; panX = 0; panY = 0;
 
       const thumbRect = trigger.getBoundingClientRect();
-      const frameRect = document.getElementById('app-frame').getBoundingClientRect();
 
       lightbox.classList.add('is-open');
       lightbox.setAttribute('aria-hidden', 'false');
