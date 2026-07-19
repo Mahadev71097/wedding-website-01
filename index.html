@@ -1,0 +1,3242 @@
+<!DOCTYPE html>
+<!-- BUILD MARKER: heart-text-idle-v6 — if you don't see this exact
+     comment when you View Page Source, you are NOT looking at the latest
+     file, and that is the actual problem to fix first. -->
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#f0e6cf" />
+<title>Arjun & Meghana | Wedding Invitation</title>
+
+<!--
+  =========================================================================
+  PREMIUM WEDDING INVITATION — REUSABLE TEMPLATE
+  =========================================================================
+  This file is organized as follows:
+    1. Google Fonts
+    2. CONFIG object            -> ALL client-specific content lives here
+    3. Global CSS variables & resets
+    4. #app-frame                -> fixed 9:16 viewport, centered on any
+                                     screen size, outer area filled with
+                                     the "royal creamy white" backdrop.
+                                     ALL sections render INSIDE this frame.
+    5. Section styles (built one at a time, per approved workflow)
+    6. HTML markup (sections added as they are approved)
+    7. JavaScript (site logic, built modularly per section)
+
+  CURRENT BUILD STATE: Step 1 — Splash Screen ONLY.
+  Hero / Events / Gallery / Location / RSVP sections are intentionally
+  not yet included and will be added in later approved steps.
+  =========================================================================
+-->
+
+<!-- Google Fonts: Playfair Display (headings/names) + Cormorant Garamond (labels/body) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@400;500;600&family=Poppins:wght@400;500;600&family=Tangerine:wght@400;700&family=Sofia&display=swap" rel="stylesheet">
+
+<style>
+  /* =======================================================================
+     GLOBAL RESET
+  ======================================================================= */
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html, body {
+    height: 100%;
+    /* Outer area (visible only when the window is wider than 9:16, e.g. on
+       desktop) uses a soft ivory gradient that blends with the frame's own
+       cream background, so the side bands read as an intentional matte
+       surround rather than an empty gap. */
+    background:
+      radial-gradient(ellipse at center,
+        var(--color-royal-cream) 0%,
+        #e8ddc6 100%);
+  }
+
+  body {
+    font-family: var(--font-body);
+    color: var(--color-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+  }
+
+  img, video { display: block; max-width: 100%; }
+  button { font: inherit; border: none; background: none; cursor: pointer; }
+
+  /* =======================================================================
+     THEME VARIABLES
+     (Colors sampled from uploaded design references — adjust here only.
+     Nothing below this block should need editing to reskin colors.)
+  ======================================================================= */
+  :root {
+    --color-royal-cream: #f0e6cf;   /* outer backdrop — royal creamy white */
+    --color-ivory: #f7f0e4;         /* warm ivory — inner frame background */
+    --color-ivory-deep: #efe4d0;    /* slightly deeper ivory for gradients */
+    --color-gold: #b8964f;          /* primary gold accent */
+    --color-gold-light: #e8d5a3;    /* soft gold glow */
+    --color-gold-deep: #8a6c33;     /* darker gold for contrast text */
+    --color-text: #4a3d2a;          /* warm dark brown-gold text */
+    --color-maroon: #7a1f24;        /* accent maroon (from reference plaque) */
+
+    --font-heading: 'Playfair Display', serif;
+    --font-body: 'Cormorant Garamond', serif;
+    --font-montserrat: 'Montserrat', sans-serif;
+    --font-poppins: 'Poppins', sans-serif;
+    --font-tangerine: 'Tangerine', cursive;
+    --font-sofia: 'Sofia', cursive;
+    --ease-pop: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+    /* Softer premium gold gradient for text (less high-contrast shine) */
+    --gold-text-gradient: linear-gradient(135deg, #a9791f 0%, #c9a24a 35%, #d9b968 55%, #c9a24a 75%, #a9791f 100%);
+
+    --ease-premium: cubic-bezier(0.65, 0, 0.35, 1);
+    --ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Explicit, calc-based frame height — every full-screen section uses
+       this directly instead of percentage-of-parent, which is fragile
+       (min-height on an ancestor doesn't count as "explicit" for
+       percentage-resolution purposes, even though it renders at that size). */
+    --frame-height: min(100dvh, calc(100vw * 16 / 9));
+  }
+
+  /* =======================================================================
+     APP FRAME — locks the entire site to a true 9:16 canvas.
+     On phones (already ~9:16) it fills the screen naturally.
+     On wider screens it centers and scales to fit height, and the
+     leftover space around it shows the royal creamy white backdrop
+     instead of the content stretching or zooming to fill the window.
+  ======================================================================= */
+  /* While the splash/quote is up, the frame is scroll-locked so the
+     guest can't scroll down and reveal the (still-hidden) sections
+     beneath it. Lifted the moment Hero is revealed. */
+  #app-frame.scroll-locked {
+    overflow-y: hidden;
+  }
+
+  #app-frame {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    width: min(100vw, calc(100dvh * 9 / 16));
+    height: min(100dvh, calc(100vw * 16 / 9));
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+    background: var(--color-ivory);
+    box-shadow: 0 25px 90px rgba(74, 61, 42, 0.28);
+    scroll-behavior: smooth;
+    /* Hybrid cinematic scroll: PROXIMITY snap (not mandatory) means
+       sections gently settle into place only when the guest scrolls
+       close to alignment — a flick still scrolls freely and is never
+       locked or forced. Combined with the JS-driven fade/translate
+       transition below. */
+    scroll-snap-type: y proximity;
+    /* Prevents the browser's scroll-anchoring feature from silently
+       shifting scroll position when content above the viewport resizes
+       (a common cause of "position jumps" during zoom/resize). */
+    overflow-anchor: none;
+    /* Isolates this element's layout so viewport zoom/resize elsewhere
+       can't cause it to recalculate against stale ancestor dimensions. */
+    contain: layout;
+    /* Lets any future text sizing use cqw (container-width units) instead
+       of vw, so it scales to THIS frame's width, not the full browser
+       window — vw broke badly on wide desktop screens where the frame
+       is much narrower than the viewport. */
+    container-type: inline-size;
+    container-name: app-frame;
+  }
+
+  /* Every top-level section sits inside #site-content. We deliberately do
+     NOT rely on percentage heights here (100% on a child only resolves if
+     its parent has an explicit, non-auto height — min-height does not
+     count for this per spec, even though it visually renders at that
+     size). Instead every full-screen section gets this exact same
+     explicit formula as #app-frame itself, so it can never collapse
+     regardless of the parent chain. */
+  #site-content {
+    position: relative;
+  }
+
+  /* Hide scrollbar for the app-frame while keeping scroll functional */
+  #app-frame::-webkit-scrollbar { width: 0; height: 0; }
+  #app-frame { scrollbar-width: none; }
+
+  /* =======================================================================
+     CONFIG-DRIVEN CONTENT NOTE:
+     Text content below (names, taglines) is injected via JavaScript from
+     the CONFIG object at the top of the script, NOT hardcoded in HTML,
+     so this template can be reused for other couples by editing CONFIG only.
+  ======================================================================= */
+
+  /* =======================================================================
+     SECTION: SPLASH SCREEN
+  ======================================================================= */
+  #splash-screen {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: var(--frame-height);
+    background: var(--color-ivory);
+    overflow: hidden;
+    z-index: 1000;
+  }
+
+  /* Video IS the poster — uses the native `poster` attribute to show the
+     first-frame image until playback starts, so there is no separate
+     image layer to cross-fade or swap. */
+  #splash-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Subtle warm vignette so the video blends softly at the frame edges */
+  #splash-vignette {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(ellipse at center,
+        rgba(247, 240, 228, 0) 70%,
+        rgba(247, 240, 228, 0.28) 92%,
+        rgba(247, 240, 228, 0.55) 100%);
+  }
+
+  /* =======================================================================
+     HEART TEXT OVERLAY
+     Positioned over the heart shape in the splash video. The heart sits
+     roughly 40% down from the top, centered horizontally, in the source
+     footage — and since the video is cropped only on the sides (not top/
+     bottom) by object-fit:cover, that vertical position maps directly
+     onto the frame regardless of screen size. Shown/hidden via JS timed
+     to match the heart's own appearance and disappearance in the video.
+  ======================================================================= */
+  #heart-text {
+    position: absolute;
+    top: 43.5%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 34%;
+    max-width: 165px;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    text-align: center;
+    pointer-events: none;
+
+    opacity: 0;
+    transition: opacity 0.5s var(--ease-soft);
+  }
+
+  #heart-text.is-visible {
+    opacity: 1;
+  }
+
+  .heart-text-name {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: clamp(14px, 4.8cqw, 19px);
+    color: #fff6e6;
+    letter-spacing: 0.02em;
+    line-height: 1.15;
+    text-shadow: 0 1px 6px rgba(122, 31, 36, 0.55), 0 0 14px rgba(255, 224, 168, 0.35);
+  }
+
+  .heart-text-weds {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: clamp(8.5px, 2.5cqw, 10.5px);
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: #f6dfae;
+    opacity: 0.9;
+    margin: 1px 0;
+  }
+  #tap-button {
+    position: absolute;
+    left: 50%;
+    bottom: 10%;
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 12px;
+    opacity: 0;
+    animation: promptFadeIn 1.4s var(--ease-soft) 0.8s forwards;
+    z-index: 2;
+  }
+
+  #tap-button .tap-button-ring {
+    position: relative;
+    width: 96px;
+    height: 96px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #tap-button .tap-button-ring img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+  }
+
+  /* Soft ambient glow behind the gold button */
+  #tap-button .tap-button-ring::before {
+    content: '';
+    position: absolute;
+    inset: -16px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(232, 213, 163, 0.55) 0%, rgba(232, 213, 163, 0) 70%);
+    animation: glowPulse 2.4s var(--ease-premium) infinite;
+    z-index: 1;
+  }
+
+  /* Crisp glowing ring outline that pulses around the button border */
+  #tap-button .tap-button-ring::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 50%;
+    border: 1px solid var(--color-gold-light);
+    animation: ringGlow 2.4s var(--ease-premium) infinite;
+    z-index: 1;
+  }
+
+  /* "TAP TO OPEN" sits INSIDE the ring, centered on the cream circle */
+  #tap-button .tap-button-label {
+    position: relative;
+    z-index: 3;
+    font-family: var(--font-body);
+    font-size: 10.5px;
+    line-height: 1.5;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--color-gold-deep);
+    font-weight: 500;
+    text-align: center;
+    pointer-events: none;
+  }
+
+  @keyframes promptFadeIn {
+    from { opacity: 0; transform: translate(-50%, 10px); }
+    to   { opacity: 1; transform: translate(-50%, 0); }
+  }
+
+  @keyframes glowPulse {
+    0%   { transform: scale(0.85); opacity: 0.5; }
+    50%  { transform: scale(1.2); opacity: 0.85; }
+    100% { transform: scale(0.85); opacity: 0.5; }
+  }
+
+  @keyframes ringGlow {
+    0%, 100% { box-shadow: 0 0 6px 1px rgba(232, 213, 163, 0.45); opacity: 0.6; }
+    50%      { box-shadow: 0 0 16px 5px rgba(232, 213, 163, 0.9); opacity: 1; }
+  }
+
+  /* Button disappears cleanly on click — no further motion, no lingering */
+  #tap-button.is-tapped {
+    animation: none;
+    opacity: 1;
+    transition: opacity 0.35s var(--ease-premium), transform 0.35s var(--ease-premium);
+    transform: translateX(-50%) scale(0.85);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  /* =======================================================================
+     QUOTE OVERLAY — replaces the old name reveal.
+     A couple photo sits behind, slowly zooming in (Ken Burns style),
+     dimmed by a scrim so it never competes with the quote — the quote
+     is the visual focus. Words fade in one by one, timed to read over
+     roughly 5 seconds total.
+  ======================================================================= */
+  #quote-overlay {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 3;
+    transition: opacity 1.2s var(--ease-soft);
+  }
+
+  #quote-overlay.is-visible {
+    opacity: 1;
+  }
+
+  #quote-bg-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 20%;
+    transform: scale(1);
+    /* Slow zoom-in only starts once the overlay becomes visible
+       (class added via JS) so it's in sync with the quote reveal. */
+    transition: transform 6s linear;
+  }
+
+  #quote-overlay.is-visible #quote-bg-photo {
+    transform: scale(1.12);
+  }
+
+  /* Scrim keeps the photo present but subdued — quote stays the focus */
+  #quote-scrim {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg,
+        rgba(20, 14, 6, 0.55) 0%,
+        rgba(20, 14, 6, 0.42) 45%,
+        rgba(20, 14, 6, 0.6) 100%);
+  }
+
+  .quote-inner {
+    position: relative;
+    z-index: 2;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    padding: 0 34px;
+  }
+
+  .quote-text {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: clamp(19px, 5.6cqw, 27px);
+    line-height: 1.55;
+    text-align: center;
+    color: #fbf3e2;
+    max-width: 460px;
+  }
+
+  /* Each word is wrapped in a span by JS and fades/lifts in individually */
+  .quote-text .quote-word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(8px);
+    transition: opacity 0.6s var(--ease-soft), transform 0.6s var(--ease-soft);
+  }
+
+  .quote-text .quote-word.is-shown {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Whole-splash fade-out transition into Hero section */
+  #splash-screen.is-leaving {
+    animation: splashFadeOut 1.1s var(--ease-premium) forwards;
+  }
+
+  @keyframes splashFadeOut {
+    to { opacity: 0; visibility: hidden; }
+  }
+
+  /* =======================================================================
+     SECTION 2: HERO
+     LAYER 1: background video (built previously).
+     LAYER 2 (new): welcome content — emblem, heading, heart photo/video
+     frame, names, tagline, save-the-date plaque. This content is taller
+     than one screen, so the video is now a STICKY backdrop that stays
+     Video sits as a plain absolute background behind the first screen's
+     worth of content (heading + heart). This deliberately replaces an
+     earlier "sticky + negative margin" technique that kept the video
+     pinned through the ENTIRE scroll — that approach kept causing edge
+     cases (CORS-on-file://, scroll-anchoring jumps, drift at fractional
+     zoom). This version trades away "video persists behind every line
+     of text" for something that just works reliably everywhere.
+  ======================================================================= */
+  #hero-section {
+    position: relative;
+    width: 100%;
+    min-height: var(--frame-height);
+    overflow: visible;
+    background: var(--color-ivory);
+
+    /* Fades in as a whitish-creamy wash, driven by revealHero() */
+    opacity: 0;
+    transition: opacity 1.3s var(--ease-soft);
+    /* GPU layer so scroll-driven opacity changes stay smooth */
+    transform: translateZ(0);
+    will-change: opacity;
+  }
+
+  #hero-section.is-visible {
+    opacity: 1;
+  }
+
+  #hero-video-container {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: var(--frame-height);
+    background: linear-gradient(180deg, var(--color-ivory-deep), var(--color-ivory));
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  #hero-video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    /* contain, not cover — this video's native shape doesn't match the
+       9:16 frame, and cropping to fill was cutting off decorative
+       details at the edges. Showing it uncropped, letterboxed against
+       the ivory background, preserves the full frame instead. */
+    object-fit: contain;
+    object-position: center;
+  }
+
+  /* Hidden by default — only shown via .is-visible, toggled by JS when
+     CONFIG.hero.videoSrc is empty OR the video genuinely fails to load.
+     Deliberately NOT dependent on JS running successfully to hide it:
+     if it defaulted to visible and some earlier script error prevented
+     JS from ever reaching the "hide" step, this label would incorrectly
+     cover a perfectly fine video forever. */
+  .dev-waiting-label {
+    position: absolute;
+    inset: 0;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    font-family: var(--font-body);
+    font-size: 13px;
+    letter-spacing: 0.08em;
+    line-height: 1.6;
+    color: var(--color-gold-deep);
+    opacity: 0.55;
+    padding: 0 40px;
+  }
+
+  .dev-waiting-label.is-visible {
+    display: flex;
+  }
+
+  /* =======================================================================
+     HERO LAYER 2 — WELCOME CONTENT
+     Sits on top of the sticky video (z-index above it), flows naturally
+     so the section can be taller than one screen. Every block below
+     uses .reveal-fade-rise (already wired site-wide) for staggered
+     entrance animation as it scrolls into view.
+  ======================================================================= */
+  .hero-content-layer {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40px 28px 56px;
+    gap: 18px;
+  }
+
+  /* --- Top ornamental emblem --- */
+  .hero-emblem {
+    width: 54px;
+    height: auto;
+    filter: drop-shadow(0 4px 10px rgba(74, 61, 42, 0.4));
+  }
+
+  /* --- Welcome heading --- */
+  .hero-welcome-heading {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .hero-welcome-title {
+    font-family: var(--font-sofia);
+    font-size: clamp(34px, 11cqw, 50px);
+    letter-spacing: 0.02em;
+    background: var(--gold-text-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 3px 7px rgba(74, 61, 42, 0.4));
+  }
+
+  .hero-welcome-subtitle {
+    font-family: var(--font-sofia);
+    font-size: clamp(18px, 5cqw, 24px);
+    letter-spacing: 0.06em;
+    background: var(--gold-text-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 2px 4px rgba(74, 61, 42, 0.32));
+  }
+
+  /* --- Lotus divider (reused between sections) --- */
+  .hero-divider-lotus {
+    width: 42%;
+    max-width: 165px;
+    height: auto;
+    opacity: 0.9;
+    filter: drop-shadow(0 2px 7px rgba(74, 61, 42, 0.28));
+  }
+
+  /* --- Heart-shaped photo/video frame ---
+     Uses your actual heart.png as the SHAPE source (via CSS mask), not a
+     hand-drawn approximation — so the clip matches your reference photo
+     shape exactly. The visible border is now your actual uploaded frame
+     artwork (heart-frame-new.png, transparent center), overlaid on top —
+     much higher fidelity than a code-drawn border. The interior still
+     swaps between photo/video via CONFIG.hero.heartMedia. */
+  .hero-heart-frame {
+    position: relative;
+    width: 78%;
+    max-width: 340px;
+    aspect-ratio: 333 / 312; /* matches heart-frame-new.png's native proportions */
+  }
+
+  .heart-media-clip {
+    position: absolute;
+    inset: 0;
+    clip-path: url(#heartClipPath);
+  }
+
+  /* Actual photo/video, clipped precisely to the heart shape */
+  .heart-media-clip {
+    overflow: hidden;
+    background: var(--color-ivory-deep);
+    /* Slightly inset so the real frame artwork's border sits cleanly
+       around the photo instead of overlapping its own linework */
+    transform: scale(0.94);
+  }
+
+  .heart-media-clip img,
+  .heart-media-clip video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Your actual frame artwork, laid on top of the clipped media. The
+     glow is stacked drop-shadows that follow the frame's real linework
+     (its own alpha silhouette) rather than a blurred blob shape — much
+     cleaner than blurring the photo's clip-path, which picked up every
+     small irregularity of the traced outline. Gently pulses. */
+  .heart-frame-overlay {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    pointer-events: none;
+    animation: heartFrameGlow 3.2s var(--ease-premium) infinite;
+  }
+
+  @keyframes heartFrameGlow {
+    0%, 100% {
+      filter:
+        drop-shadow(0 0 5px rgba(255, 221, 150, 0.55))
+        drop-shadow(0 0 12px rgba(255, 200, 110, 0.35))
+        drop-shadow(0 3px 8px rgba(74, 61, 42, 0.22));
+    }
+    50% {
+      filter:
+        drop-shadow(0 0 9px rgba(255, 221, 150, 0.85))
+        drop-shadow(0 0 20px rgba(255, 200, 110, 0.55))
+        drop-shadow(0 3px 8px rgba(74, 61, 42, 0.22));
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .heart-frame-overlay { animation: none !important; }
+  }
+
+  /* --- Names row with rings icon ---
+     Grid with two equal-width flexible side columns and a fixed center
+     column forces the rings icon to sit at the TRUE horizontal center of
+     the frame (directly below the heart's tip), regardless of the names
+     having different lengths. A plain flex row would center against the
+     text block, drifting the rings off-center. */
+  .hero-names-row {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 14px;
+    width: 100%;
+    max-width: 360px;
+    margin: 0 auto;
+  }
+
+  .hero-names-row .hero-name-groom {
+    justify-self: end;
+    text-align: right;
+  }
+
+  .hero-names-row .hero-name-bride {
+    justify-self: start;
+    text-align: left;
+  }
+
+  .hero-names-row .hero-name {
+    font-family: var(--font-tangerine);
+    font-weight: 700;
+    font-size: clamp(34px, 11cqw, 50px);
+    letter-spacing: 0.02em;
+    line-height: 1;
+    /* Premium gold gradient text fill */
+    background: var(--gold-text-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 2px 4px rgba(74, 61, 42, 0.35));
+  }
+
+  .hero-names-row .hero-rings-icon {
+    width: 82px;
+    height: auto;
+    transform: translateY(-3px);
+    filter: drop-shadow(0 3px 7px rgba(74, 61, 42, 0.35));
+  }
+
+  /* Sequenced choreography: groom slides from the left, rings pop in at
+     center, bride slides from the right — all keyed off the row's own
+     .is-in-view state (set by the site-wide scroll-reveal observer). */
+  .hero-name-groom,
+  .hero-name-bride,
+  .hero-names-row .hero-rings-icon {
+    opacity: 0;
+    transition: opacity 0.9s var(--ease-soft), transform 0.9s var(--ease-pop);
+  }
+
+  .hero-name-groom {
+    transform: translateX(-36px);
+  }
+
+  .hero-name-bride {
+    transform: translateX(36px);
+  }
+
+  .hero-names-row .hero-rings-icon {
+    transform: translateY(-3px) scale(0.4);
+  }
+
+  .hero-names-row.is-in-view .hero-name-groom {
+    opacity: 1;
+    transform: translateX(0);
+    transition-delay: 0.1s;
+  }
+
+  .hero-names-row.is-in-view .hero-rings-icon {
+    opacity: 1;
+    transform: translateY(-3px) scale(1);
+    transition-delay: 0.7s;
+  }
+
+  .hero-names-row.is-in-view .hero-name-bride {
+    opacity: 1;
+    transform: translateX(0);
+    transition-delay: 1.2s;
+  }
+
+  .hero-tagline-text {
+    font-family: var(--font-poppins);
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--color-gold-deep);
+    text-shadow: 0 2px 6px rgba(74, 61, 42, 0.25);
+  }
+
+  /* --- Save-the-date plaque --- */
+  .hero-plaque {
+    position: relative;
+    width: 74%;
+    max-width: 280px;
+    aspect-ratio: 852 / 348;
+    filter: drop-shadow(0 6px 14px rgba(74, 61, 42, 0.28));
+  }
+
+  .hero-plaque img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .plaque-text-layer {
+    position: absolute;
+    inset: 0;
+  }
+
+  .plaque-text-layer span {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    font-family: var(--font-heading);
+    text-align: center;
+    color: #f6e6c8;
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.4);
+    /* Constrain to the inner maroon panel width (the plaque PNG has a
+       decorative gold border that eats ~30% of the total width), so the
+       date never overflows past the maroon area. */
+    max-width: 72%;
+    white-space: nowrap;
+    /* Centered on the panel via -50%/-50%, PLUS the entrance offset.
+       Both live in one transform so they don't overwrite each other. */
+    opacity: 0;
+    transform: translate(-50%, -50%) translateY(8px) scale(0.95);
+    transition: opacity 0.5s var(--ease-soft), transform 0.5s var(--ease-pop);
+  }
+
+  .plaque-text-layer span.is-shown {
+    opacity: 1;
+    transform: translate(-50%, -50%) translateY(0) scale(1);
+  }
+
+  .plaque-text-savedate {
+    font-size: clamp(12px, 3.2cqw, 15px);
+    letter-spacing: 0.26em;
+    text-transform: uppercase;
+  }
+
+  .plaque-text-date {
+    font-size: clamp(15px, 4cqw, 19px);
+    letter-spacing: 0.05em;
+  }
+
+  /* Soft gold light-sweep across the plaque at the moment the date reveals */
+  .plaque-shimmer {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(100deg, transparent 40%, rgba(255, 240, 200, 0.55) 50%, transparent 60%);
+    background-size: 250% 100%;
+    background-position: 150% 0;
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .plaque-shimmer.is-sweeping {
+    animation: plaqueShimmer 1.1s var(--ease-premium) forwards;
+  }
+
+  @keyframes plaqueShimmer {
+    0%   { opacity: 1; background-position: 150% 0; }
+    100% { opacity: 0; background-position: -50% 0; }
+  }
+
+
+  /* =======================================================================
+     REUSABLE CONTENT SECTION PATTERN
+     Every section from here on (Events, Gallery, Location, RSVP) follows
+     this same shell: a background image/video tagged .parallax-bg inside
+     .section-bg-container, and real content in .section-content-layer
+     on top. Both already work with the site-wide reveal system — no new
+     CSS or JS needed per section, just this markup shape.
+  ======================================================================= */
+  .content-section {
+    position: relative;
+    width: 100%;
+    min-height: var(--frame-height);
+    overflow: hidden;
+    background: var(--color-ivory);
+    /* Snap alignment point for the proximity snap */
+    scroll-snap-align: start;
+    scroll-snap-stop: normal;
+    /* Promote to its own GPU layer and isolate paints, so the per-frame
+       opacity changes during the cinematic transition don't force the
+       whole page to re-layout/repaint (the main cause of scroll lag). */
+    transform: translateZ(0);
+    will-change: opacity;
+    contain: paint;
+  }
+
+  /* Cinematic entrance: next section translates up 40px while fading
+     0->100%. Applied via .cine-enter (added by JS as it approaches), so
+     it plays as a deliberate transition rather than a raw scroll scrub. */
+  .content-section .section-content-layer {
+    transition: opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1),
+                transform 1.1s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .content-section:not(.cine-entered) .section-content-layer {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+
+  .content-section.cine-entered .section-content-layer {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .content-section .section-content-layer {
+      transition: none !important;
+      opacity: 1 !important;
+      transform: none !important;
+    }
+  }
+
+  .section-bg-container {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .section-bg-container img,
+  .section-bg-container video {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .section-content-layer {
+    position: relative;
+    z-index: 1;
+    min-height: var(--frame-height);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px 28px;
+  }
+
+  /* =======================================================================
+     SECTION 3: EVENTS
+  ======================================================================= */
+  .events-heading {
+    text-align: center;
+    margin-bottom: 34px;
+  }
+
+  .events-heading-title {
+    font-family: var(--font-sofia);
+    font-size: clamp(34px, 10cqw, 46px);
+    letter-spacing: 0.02em;
+    background: var(--gold-text-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 2px 5px rgba(74, 61, 42, 0.2));
+  }
+
+  .events-heading-flourish {
+    width: 130px;
+    height: auto;
+    margin: 8px auto 0;
+    display: block;
+    opacity: 0.9;
+  }
+
+  .events-heading-sub {
+    font-family: var(--font-sofia);
+    font-size: clamp(15px, 4.2cqw, 19px);
+    line-height: 1.45;
+    letter-spacing: 0.01em;
+    background: var(--gold-text-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 1px 2px rgba(74, 61, 42, 0.15));
+    margin-top: 8px;
+    max-width: 280px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  .events-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 28px;
+    width: 100%;
+    max-width: 380px;
+  }
+
+  .event-card {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: rgba(255, 252, 245, 0.62);
+    backdrop-filter: blur(8px);
+    border-radius: 18px;
+    padding: 16px;
+    /* Shiny gold gradient border via padding-box/border-box layering,
+       plus layered shadows for depth (soft ambient + tighter contact). */
+    border: 1.5px solid transparent;
+    background-image:
+      linear-gradient(rgba(255, 252, 245, 0.62), rgba(255, 252, 245, 0.62)),
+      linear-gradient(135deg, #f3dfa0 0%, var(--color-gold) 40%, #a97e35 70%, #f3dfa0 100%);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    box-shadow:
+      0 10px 30px rgba(74, 61, 42, 0.16),
+      0 2px 6px rgba(74, 61, 42, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  .event-card-photo {
+    position: relative;
+    flex: 0 0 40%;
+    aspect-ratio: 0.85 / 1;
+    /* Drop shadow on the arch photo for lift */
+    filter: drop-shadow(0 4px 10px rgba(74, 61, 42, 0.28));
+  }
+
+  .event-card-photo-clip {
+    position: absolute;
+    inset: 0;
+    clip-path: url(#archClipPath);
+    overflow: hidden;
+    background: var(--color-ivory-deep);
+  }
+
+  .event-card-photo-clip img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Shiny gold gradient arch border — sits slightly larger behind the
+     photo so its edge shows as a clean gold ring around the arch. */
+  .event-card-photo-border {
+    position: absolute;
+    inset: 0;
+    clip-path: url(#archClipPath);
+    background: linear-gradient(135deg, #f7e6b0, var(--color-gold) 45%, #a97e35 100%);
+    pointer-events: none;
+    transform: scale(1.06);
+    transform-origin: center;
+  }
+
+  /* Photo sits above the border ring */
+  .event-card-photo-clip {
+    z-index: 1;
+  }
+
+  .event-card-details {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .event-card-icon {
+    width: 26px;
+    height: 26px;
+    color: var(--color-gold-deep);
+    margin-bottom: 2px;
+  }
+
+  .event-card-title {
+    font-family: var(--font-heading);
+    font-size: 19px;
+    color: var(--color-text);
+    letter-spacing: 0.03em;
+    margin-bottom: 4px;
+    text-shadow: 0 1px 4px rgba(74, 61, 42, 0.18);
+  }
+
+  .event-card-row {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-family: var(--font-poppins);
+    font-size: 12px;
+    color: var(--color-text);
+    opacity: 0.85;
+    text-shadow: 0 1px 3px rgba(74, 61, 42, 0.12);
+  }
+
+  .event-card-row svg {
+    width: 13px;
+    height: 13px;
+    flex-shrink: 0;
+    color: var(--color-gold-deep);
+  }
+
+  /* Highlighted date row — gold and bolder so the date stands out */
+  .event-card-row-date span {
+    font-weight: 600;
+    color: var(--color-gold-deep);
+    font-size: 13px;
+  }
+  .event-card-row-date {
+    opacity: 1;
+  }
+
+  /* --- Countdown timer card (same design language as event cards) --- */
+  .countdown-card {
+    width: 100%;
+    max-width: 380px;
+    margin-top: 20px;
+    padding: 10px 14px;
+    text-align: center;
+    border-radius: 14px;
+    border: 1.5px solid transparent;
+    background-image:
+      linear-gradient(rgba(255, 252, 245, 0.62), rgba(255, 252, 245, 0.62)),
+      linear-gradient(135deg, #f3dfa0 0%, var(--color-gold) 40%, #a97e35 70%, #f3dfa0 100%);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    backdrop-filter: blur(8px);
+    box-shadow:
+      0 8px 24px rgba(74, 61, 42, 0.18),
+      0 2px 6px rgba(74, 61, 42, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.5);
+  }
+
+  /* Same font + size as the event card titles (e.g. "Muhurta") */
+  .countdown-label {
+    font-family: var(--font-heading);
+    font-size: 19px;
+    letter-spacing: 0.03em;
+    color: var(--color-text);
+    text-shadow: 0 1px 4px rgba(74, 61, 42, 0.18);
+    margin-bottom: 8px;
+  }
+
+  .countdown-units {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+  }
+
+  .countdown-unit {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-width: 46px;
+    padding: 5px 4px;
+    border-radius: 9px;
+    background: linear-gradient(160deg, rgba(184, 150, 79, 0.12), rgba(184, 150, 79, 0.04));
+    border: 1px solid rgba(184, 150, 79, 0.28);
+  }
+
+  .countdown-num {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--color-text);
+    line-height: 1;
+    text-shadow: 0 2px 5px rgba(74, 61, 42, 0.25);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .countdown-name {
+    font-family: var(--font-poppins);
+    font-size: 8px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-gold-deep);
+    opacity: 0.85;
+    margin-top: 2px;
+  }
+
+  .countdown-sep {
+    font-family: var(--font-heading);
+    font-size: 16px;
+    color: var(--color-gold);
+    opacity: 0.55;
+    align-self: flex-start;
+    margin-top: 6px;
+  }
+
+  /* =======================================================================
+     SECTION 4: PHOTO GALLERY
+  ======================================================================= */
+  .gallery-heading, .location-heading {
+    text-align: center;
+    margin-bottom: 26px;
+  }
+
+  .gallery-heading-title, .location-heading-title {
+    font-family: var(--font-sofia);
+    font-size: clamp(30px, 9cqw, 42px);
+    background: var(--gold-text-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 2px 5px rgba(74, 61, 42, 0.32));
+  }
+
+  .gallery-heading-sub, .location-heading-sub {
+    font-family: var(--font-sofia);
+    font-size: clamp(14px, 4cqw, 18px);
+    line-height: 1.45;
+    background: var(--gold-text-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 1px 3px rgba(74, 61, 42, 0.22));
+    margin-top: 8px;
+    max-width: 280px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+
+  /* =======================================================================
+     PREMIUM ROLLING GALLERY CAROUSEL
+     True continuous 3D coverflow — NOT a slider/carousel-library/marquee.
+     Cards are positioned every frame via JS (transform3d, GPU-accelerated)
+     along a curved virtual wheel; this CSS only handles the static shell,
+     card shape/border, and hover/selected states (which live on an INNER
+     element so they never fight with JS's per-frame outer transform).
+  ======================================================================= */
+  .gallery-carousel {
+    position: relative;
+    width: 100%;
+    height: 340px;   /* +30% vs previous 260px — more room for the arc */
+    margin: 6px 0 34px;
+    /* Real 3D perspective so rotateY reads as cards turning toward you,
+       not a flat 2D skew — this is what makes it feel like a wheel. */
+    perspective: 1000px;
+    perspective-origin: 50% 42%;
+    touch-action: pan-y;
+  }
+
+  .gallery-track {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+  }
+
+  .gallery-card {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 142px;    /* was 118px (+20%) */
+    height: 212px;   /* was 176px (+20%) */
+    margin-left: -71px;
+    margin-top: -106px;
+    will-change: transform, opacity;
+    transform-style: preserve-3d;
+    cursor: pointer;
+  }
+
+  .gallery-card-inner {
+    width: 100%;
+    height: 100%;
+    border-radius: 32px;
+    overflow: hidden;
+    border: 2px solid var(--color-gold);
+    background: var(--color-ivory-deep);
+    /* Shadow strength is driven by --depth (0 = far edge, 1 = center
+       hero), set by JS every frame — built entirely from a custom
+       property (not inline box-shadow) so hover/selected CSS states
+       below can still cleanly override it via normal cascade. */
+    box-shadow:
+      0 calc(8px + var(--depth, 0) * 16px) calc(20px + var(--depth, 0) * 30px) rgba(74, 61, 42, 0.36);
+    transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+                border-color 0.3s ease-out;
+    will-change: transform, box-shadow;
+  }
+
+  .gallery-card-inner img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    pointer-events: none;
+  }
+
+  /* Hover (desktop) — lift + glow, composited on the INNER element so it
+     never conflicts with the outer element's per-frame JS transform. */
+  @media (hover: hover) {
+    .gallery-card:hover .gallery-card-inner {
+      transform: translateY(-10px) scale(1.06);
+      box-shadow: 0 22px 44px rgba(74, 61, 42, 0.42);
+      border-color: #f2dd9a;
+    }
+  }
+
+  /* Selected (clicked-to-center) — additional zoom + deepest shadow +
+     brighten. Combined with the outer card's own centering (~1.2x per
+     the updated hero scale), lands total visual scale around 1.2-1.3x. */
+  .gallery-card.is-selected .gallery-card-inner {
+    transform: scale(1.08) translateY(-4px);
+    box-shadow: 0 30px 56px rgba(74, 61, 42, 0.52);
+    border-color: #f2dd9a;
+  }
+
+  /* Non-selected cards dim further while another card is selected, so
+     the chosen one reads as the clear visual centerpiece. */
+  .gallery-carousel.has-selection .gallery-card:not(.is-selected) .gallery-card-inner {
+    filter: brightness(0.75) saturate(0.9);
+  }
+
+  .gallery-quote, .location-closing {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: clamp(16px, 4.6cqw, 20px);
+    line-height: 1.6;
+    text-align: center;
+    color: var(--color-text);
+    max-width: 300px;
+    text-shadow: 0 1px 4px rgba(74, 61, 42, 0.15);
+  }
+
+  .gallery-quote::before {
+    content: '\201C';
+    display: block;
+    font-size: 40px;
+    color: var(--color-gold);
+    line-height: 0.5;
+    margin-bottom: 10px;
+  }
+
+  /* =======================================================================
+     SECTION 5: LOCATION — single unified premium card, not stacked blocks.
+  ======================================================================= */
+
+  /* Content layer override: top-aligned (not centered) so the compact
+     heading sits near the top and the card fills the rest of the screen,
+     per "keep everything visible within one screen". */
+  .location-content-layer {
+    justify-content: flex-start;
+    padding-top: 34px;
+  }
+
+  /* Heading — 40-50% smaller than other section headings, pulled up. */
+  .location-heading-compact {
+    text-align: center;
+    margin-bottom: 16px;
+  }
+
+  .location-heading-compact .location-heading-title {
+    font-family: var(--font-sofia);
+    font-size: clamp(19px, 5.5cqw, 24px);
+    background: var(--gold-text-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 1px 3px rgba(74, 61, 42, 0.25));
+  }
+
+  .location-heading-compact .location-heading-sub {
+    font-family: var(--font-sofia);
+    font-size: clamp(11px, 3cqw, 13px);
+    margin-top: 3px;
+    background: var(--gold-text-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    opacity: 0.9;
+  }
+
+  /* --- The unified card --- */
+  .location-premium-card {
+    width: 100%;
+    max-width: 380px;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1.5px solid transparent;
+    background-image:
+      linear-gradient(rgba(255, 252, 245, 0.7), rgba(255, 252, 245, 0.7)),
+      linear-gradient(135deg, #f3dfa0 0%, var(--color-gold) 40%, #a97e35 70%, #f3dfa0 100%);
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+    box-shadow: 0 16px 40px rgba(74, 61, 42, 0.24), inset 0 1px 0 rgba(255,255,255,0.5);
+  }
+
+  /* Photo — the main element, clickable, with subtle parallax + hover zoom */
+  .location-photo-wrap {
+    position: relative;
+    width: 100%;
+    height: 168px;
+    overflow: hidden;
+    cursor: pointer;
+  }
+
+  .location-photo {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  @media (hover: hover) {
+    /* Composes with the parallax-bg custom-property transform (both
+       build the same translate3d(...,var(--px),...) scale(...) formula,
+       just with a slightly larger scale on hover — see .parallax-bg). */
+    .location-photo-wrap:hover .location-photo {
+      transform: translate3d(0, var(--px, 0px), 0) scale(1.09);
+    }
+    .location-photo-wrap:hover .location-expand-hint {
+      opacity: 1;
+    }
+  }
+
+  /* Glassmorphism overlay for venue name + pin, bottom of the photo */
+  .location-photo-glass {
+    position: absolute;
+    left: 0; right: 0; bottom: 0;
+    padding: 14px 16px 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: linear-gradient(0deg, rgba(20,15,8,0.55) 0%, rgba(20,15,8,0.15) 70%, transparent 100%);
+    backdrop-filter: blur(3px);
+  }
+
+  .location-photo-glass .location-pin-icon {
+    width: 20px;
+    height: 20px;
+    color: #f5e6bd;
+    flex-shrink: 0;
+    filter: drop-shadow(0 1px 3px rgba(0,0,0,0.4));
+  }
+
+  .location-photo-glass .location-venue-name {
+    font-family: var(--font-heading);
+    font-size: 18px;
+    color: #fff8e8;
+    letter-spacing: 0.02em;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.5);
+  }
+
+  .location-expand-hint {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: rgba(20, 15, 8, 0.4);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff8e8;
+    opacity: 0.85;
+    transition: opacity 0.3s ease;
+  }
+  .location-expand-hint svg { width: 14px; height: 14px; }
+
+  /* Every child in the card body shares the same 16px horizontal margin
+     and a uniform 14px vertical rhythm between elements — no ad-hoc
+     one-off spacing, so the whole card reads as evenly, deliberately
+     proportioned rather than assembled piecemeal. */
+  .location-card-body {
+    padding: 18px 16px 18px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+
+  .location-address {
+    font-family: var(--font-poppins);
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--color-text);
+    opacity: 0.85;
+    text-align: center;
+    width: 100%;
+  }
+
+  /* Static decorative map — replaces the old live iframe embed, which
+     could show a "host not in allowlist" error under some network/proxy
+     setups (ad-blockers, corporate policies, X-Frame-Options). This is a
+     pure SVG graphic: zero network dependency, so it renders identically
+     everywhere, every time. */
+  .location-map-static {
+    width: 100%;
+    height: 96px;
+    border-radius: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(184, 150, 79, 0.32);
+    background: linear-gradient(160deg, rgba(184, 150, 79, 0.07), rgba(184, 150, 79, 0.02));
+  }
+  .location-map-static svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+
+  .location-maps-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 11px 20px;
+    border-radius: 30px;
+    border: 1px solid var(--color-gold);
+    background: linear-gradient(160deg, rgba(184,150,79,0.14), rgba(184,150,79,0.05));
+    font-family: var(--font-poppins);
+    font-size: 12px;
+    letter-spacing: 0.08em;
+    color: var(--color-gold-deep);
+    text-decoration: none;
+    box-shadow: 0 4px 12px rgba(74, 61, 42, 0.18);
+    transition: transform 0.3s var(--ease-soft), box-shadow 0.3s var(--ease-soft);
+  }
+  .location-maps-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 18px rgba(74, 61, 42, 0.26);
+  }
+  .location-maps-btn svg { width: 15px; height: 15px; }
+
+  .location-closing {
+    font-family: var(--font-sofia);
+    font-size: clamp(12px, 3.4cqw, 14px);
+    margin-top: 14px;
+    background: var(--gold-text-gradient);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    filter: drop-shadow(0 1px 3px rgba(74, 61, 42, 0.2));
+  }
+
+  /* =======================================================================
+     VENUE PHOTO LIGHTBOX
+     Full-screen overlay, blurred/darkened backdrop, Apple-style zoom-open
+     (animated FROM the thumbnail's own screen position/size TO centered,
+     via JS-computed transform — not a generic fade-in).
+  ======================================================================= */
+  .location-lightbox {
+    position: absolute;
+    inset: 0;
+    z-index: 2000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .location-lightbox.is-open {
+    display: flex;
+  }
+
+  .location-lightbox-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(20, 15, 8, 0);
+    backdrop-filter: blur(0px);
+    transition: background 0.4s ease, backdrop-filter 0.4s ease;
+  }
+
+  .location-lightbox.is-visible .location-lightbox-backdrop {
+    background: rgba(20, 15, 8, 0.82);
+    backdrop-filter: blur(10px);
+  }
+
+  .location-lightbox-stage {
+    position: relative;
+    width: 88%;
+    max-width: 420px;
+    max-height: 76%;
+    overflow: hidden;
+    border-radius: 16px;
+    touch-action: none; /* we handle pinch/pan ourselves */
+  }
+
+  .location-lightbox-stage img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transform-origin: center center;
+    will-change: transform;
+    /* Base open/close transition; pinch/pan updates bypass this via JS
+       toggling the transition off during active gestures. */
+    transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+
+  .location-lightbox-close {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: rgba(255, 252, 245, 0.15);
+    backdrop-filter: blur(6px);
+    border: 1px solid rgba(255, 252, 245, 0.3);
+    color: #fff8e8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+  .location-lightbox.is-visible .location-lightbox-close {
+    opacity: 1;
+  }
+  .location-lightbox-close svg { width: 16px; height: 16px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .location-photo, .location-lightbox-stage img, .location-lightbox-backdrop {
+      transition: none !important;
+    }
+  }
+
+  /* =======================================================================
+     SITE-WIDE SCROLL ANIMATION SYSTEM
+     Chosen style: parallax background + fade-rise content.
+     Every section built from here on reuses these two classes —
+     no per-section JS or animation code needed:
+
+       .reveal-fade-rise   -> put on any content block (heading, card,
+                               photo, text). Fades + rises into place the
+                               first time it scrolls into view.
+       .parallax-bg        -> put on a section's background media
+                               element. Shifts slightly slower than
+                               scroll for a gentle depth effect.
+
+     Add a "reveal-delay-1 / -2 / -3" helper class to stagger multiple
+     elements in the same section.
+  ======================================================================= */
+  .reveal-fade-rise {
+    opacity: 0;
+    transform: translateY(28px);
+    transition: opacity 1s var(--ease-soft), transform 1s var(--ease-soft);
+  }
+
+  .reveal-fade-rise.is-in-view {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .reveal-delay-1.is-in-view { transition-delay: 0.12s; }
+  .reveal-delay-2.is-in-view { transition-delay: 0.24s; }
+  .reveal-delay-3.is-in-view { transition-delay: 0.36s; }
+  .reveal-delay-4.is-in-view { transition-delay: 0.48s; }
+
+  /* Premium "pop" reveal — slower, with a gentle overshoot scale rather
+     than a plain fade+rise, for elements that should feel more deliberate
+     (Hero's emblem, heading, heart frame, plaque). */
+  .reveal-pop {
+    opacity: 0;
+    transform: translateY(26px) scale(0.86);
+    transition: opacity 1.1s var(--ease-soft), transform 1.1s var(--ease-pop);
+  }
+
+  .reveal-pop.is-in-view {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  .reveal-pop.reveal-delay-1.is-in-view { transition-delay: 0.15s; }
+  .reveal-pop.reveal-delay-2.is-in-view { transition-delay: 0.3s; }
+  .reveal-pop.reveal-delay-3.is-in-view { transition-delay: 0.45s; }
+  .reveal-pop.reveal-delay-4.is-in-view { transition-delay: 0.6s; }
+
+  .parallax-bg {
+    will-change: transform;
+    /* Built from a custom property (--px) that JS updates on scroll —
+       deliberately NOT written directly via inline style.transform, so
+       CSS states like :hover (e.g. the Location photo's zoom-on-hover)
+       can still compose on the same element without being silently
+       overridden (inline styles always beat CSS, even :hover rules). */
+    transform: translate3d(0, var(--px, 0px), 0) scale(1.06);
+    backface-visibility: hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .reveal-fade-rise, .parallax-bg {
+      transition: none !important;
+      transform: none !important;
+      opacity: 1 !important;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #tap-button, #quote-overlay, #splash-screen, #quote-bg-photo, .quote-text .quote-word {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+
+  /* =======================================================================
+     FLOATING MUSIC BUTTON
+     Sticky wrapper keeps it pinned to the top-right of the frame across
+     all sections/scrolling, without occupying layout space itself.
+  ======================================================================= */
+  .music-toggle-wrapper {
+    position: sticky;
+    top: 0;
+    height: 0;
+    z-index: 1100; /* above splash screen so it's reachable once music starts */
+  }
+
+  #music-toggle {
+    position: absolute;
+    top: 20px;
+    right: 16px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: rgba(247, 240, 228, 0.92);
+    border: 1.5px solid var(--color-gold);
+    box-shadow: 0 0 0 1px rgba(232, 213, 163, 0.5) inset, 0 6px 20px rgba(74, 61, 42, 0.28), 0 2px 6px rgba(74, 61, 42, 0.2);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--color-gold-deep);
+    opacity: 0;
+    transform: scale(0.9);
+    pointer-events: none;
+    transition: opacity 0.6s var(--ease-soft), transform 0.6s var(--ease-soft), box-shadow 0.3s var(--ease-soft);
+  }
+
+  #music-toggle:active {
+    transform: scale(0.94);
+  }
+
+  #music-toggle.is-active {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  #music-toggle svg {
+    width: 17px;
+    height: 17px;
+    position: relative;
+    z-index: 2;
+  }
+
+  #music-toggle .icon-paused { display: none; }
+  #music-toggle.is-paused .icon-playing { display: none; }
+  #music-toggle.is-paused .icon-paused { display: block; }
+
+  /* Subtle "now playing" equalizer bars behind the icon */
+  .eq-bars {
+    position: absolute;
+    bottom: 7px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: flex-end;
+    gap: 3px;
+    height: 9px;
+    z-index: 1;
+    opacity: 0.5;
+    transition: opacity 0.4s ease;
+  }
+
+  .eq-bar {
+    width: 2.5px;
+    background: var(--color-gold);
+    border-radius: 1px;
+    height: 3px;
+    animation: eqBounce 0.9s ease-in-out infinite;
+  }
+
+  .eq-bar:nth-child(1) { animation-delay: 0s; }
+  .eq-bar:nth-child(2) { animation-delay: 0.18s; }
+  .eq-bar:nth-child(3) { animation-delay: 0.36s; }
+
+  #music-toggle.is-paused .eq-bars {
+    opacity: 0;
+  }
+
+  #music-toggle.is-paused .eq-bar {
+    animation-play-state: paused;
+  }
+
+  @keyframes eqBounce {
+    0%, 100% { height: 3px; }
+    50%      { height: 9px; }
+  }
+
+  /* Purely a glow-pulse layer now — no border of its own, so there's
+     only ONE visible ring (the button's own border), not two stacked
+     concentric circles. */
+  .music-toggle-ring {
+    position: absolute;
+    inset: -2px;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+
+  #music-toggle:not(.is-paused) .music-toggle-ring {
+    animation: musicRingPulse 3s var(--ease-premium) infinite;
+  }
+
+  @keyframes musicRingPulse {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(184, 150, 79, 0.25); }
+    50%      { box-shadow: 0 0 0 5px rgba(184, 150, 79, 0); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #music-toggle, .music-toggle-ring, .eq-bar {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <!-- ===================================================================
+       APP FRAME — locks the whole site to a 9:16 canvas (see CSS above).
+       Every section, including Splash, renders inside this element.
+  =================================================================== -->
+  <div id="app-frame" class="scroll-locked">
+
+    <!-- =================================================================
+         SECTION 1: SPLASH SCREEN
+         Video shows its own first frame as poster (native `poster`
+         attribute) -> tap glowing button -> video plays -> button
+         vanishes -> name overlay fades in -> transitions into Hero
+         section (built in Step 2)
+    ================================================================= -->
+    <section id="splash-screen" aria-label="Wedding invitation splash screen">
+
+      <video id="splash-video"
+             src="assets/video/splash.mp4"
+             playsinline muted preload="auto"></video>
+
+      <div id="splash-vignette"></div>
+
+      <!-- Names positioned inside the heart shape in the video. Faded
+           in/out via JS timed to match the heart's appearance and
+           disappearance (it vanishes once the doors begin opening). -->
+      <div id="heart-text">
+        <span class="heart-text-name" id="heart-groom-name">Arjun</span>
+        <span class="heart-text-weds">weds</span>
+        <span class="heart-text-name" id="heart-bride-name">Meghana</span>
+      </div>
+
+      <button id="tap-button" aria-label="Tap to open invitation">
+        <span class="tap-button-ring">
+          <img src="assets/images/buttons/tap-to-open.png" alt="" />
+          <span class="tap-button-label">Tap to<br>Open</span>
+        </span>
+      </button>
+
+      <div id="quote-overlay">
+        <img id="quote-bg-photo" src="" alt="" />
+        <div id="quote-scrim"></div>
+        <div class="quote-inner">
+          <p id="quote-text" class="quote-text"><!-- words injected by JS --></p>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =================================================================
+         FLOATING MUSIC BUTTON
+         Fixed at top-right of the frame at all times (sticky, so it
+         survives scrolling through later sections). Hidden until the
+         user taps "Tap to Open", at which point background music starts
+         and this button fades in so they can pause/resume it.
+    ================================================================= -->
+    <div class="music-toggle-wrapper">
+      <button id="music-toggle" aria-label="Play or pause background music" aria-pressed="true">
+        <span class="music-toggle-ring"></span>
+
+        <!-- Subtle equalizer bars "playing" animation behind the icon —
+             only animates while music is actually playing -->
+        <span class="eq-bars" aria-hidden="true">
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+          <span class="eq-bar"></span>
+        </span>
+
+        <!-- Playing icon (single music note, recentered/rebalanced) -->
+        <svg class="icon-playing" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 17V5.3l9-1.7v11.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="7" cy="17" r="2.5" fill="currentColor"/>
+          <circle cx="16" cy="15.2" r="2.5" fill="currentColor"/>
+        </svg>
+        <!-- Paused icon (same note, muted + slash) -->
+        <svg class="icon-paused" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M9 17V5.3l9-1.7v11.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" opacity="0.5"/>
+          <circle cx="7" cy="17" r="2.5" fill="currentColor" opacity="0.5"/>
+          <circle cx="16" cy="15.2" r="2.5" fill="currentColor" opacity="0.5"/>
+          <path d="M4.5 4.5l15 15" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+
+    <audio id="bg-music" src="assets/audio/background-music.mp3" loop preload="auto"></audio>
+
+    <!-- =================================================================
+         SECTION 2: HERO — LAYER 1 (video) + LAYER 2 (welcome content)
+
+         Fades in with a whitish-creamy wash the moment the splash
+         finishes, via revealHero() called from splash logic. The video
+         is a sticky backdrop; the content below scrolls over it.
+    ================================================================= -->
+    <main id="site-content">
+      <section id="hero-section" aria-label="Wedding hero introduction">
+
+        <!-- Heart shape — traced directly from your heart.png asset's
+             alpha silhouette, embedded inline as vector path data. This
+             is deliberately NOT loaded as an external mask-image file:
+             that approach is blocked by Chromium's CORS policy when
+             opened via file:// (only works over http://), so an inline
+             clipPath is used instead — identical shape, but works
+             reliably regardless of how the file is opened. -->
+        <svg width="0" height="0" style="position:absolute">
+          <defs>
+            <clipPath id="heartClipPath" clipPathUnits="objectBoundingBox">
+              <path d="M 0.7423,0.0212 Q 0.7423,0.0157 0.7269,0.0151 Q 0.7115,0.0145 0.7109,0.0193 Q 0.7103,0.0242 0.6885,0.0260 Q 0.6667,0.0278 0.6545,0.0248 Q 0.6423,0.0218 0.6417,0.0278 Q 0.6410,0.0339 0.6282,0.0314 Q 0.6154,0.0290 0.6103,0.0314 Q 0.6051,0.0339 0.6045,0.0405 Q 0.6038,0.0472 0.5795,0.0544 Q 0.5551,0.0617 0.5513,0.0719 Q 0.5474,0.0822 0.5410,0.0834 Q 0.5346,0.0846 0.5244,0.0998 Q 0.5141,0.1149 0.4955,0.1106 Q 0.4769,0.1064 0.4577,0.0865 Q 0.4385,0.0665 0.4199,0.0586 Q 0.4013,0.0508 0.4006,0.0441 Q 0.4000,0.0375 0.3878,0.0320 Q 0.3756,0.0266 0.3628,0.0290 Q 0.3500,0.0314 0.3494,0.0260 Q 0.3487,0.0206 0.3353,0.0230 Q 0.3218,0.0254 0.3212,0.0206 Q 0.3205,0.0157 0.3103,0.0157 Q 0.3000,0.0157 0.2994,0.0200 Q 0.2987,0.0242 0.2481,0.0284 Q 0.1974,0.0326 0.1776,0.0429 Q 0.1577,0.0532 0.1526,0.0641 Q 0.1474,0.0750 0.1346,0.0786 Q 0.1218,0.0822 0.1083,0.0973 Q 0.0949,0.1125 0.0750,0.1663 Q 0.0551,0.2201 0.0513,0.2690 Q 0.0474,0.3180 0.0410,0.3186 Q 0.0346,0.3192 0.0346,0.3265 Q 0.0346,0.3337 0.0417,0.3343 Q 0.0487,0.3349 0.0615,0.3960 Q 0.0744,0.4571 0.0994,0.5085 Q 0.1244,0.5599 0.1654,0.6119 Q 0.2064,0.6638 0.2372,0.6911 Q 0.2679,0.7183 0.2679,0.7237 Q 0.2679,0.7291 0.2737,0.7291 Q 0.2795,0.7291 0.2897,0.7388 Q 0.3000,0.7485 0.2987,0.7563 Q 0.2974,0.7642 0.3083,0.7648 Q 0.3192,0.7654 0.3340,0.7823 Q 0.3487,0.7993 0.3583,0.8029 Q 0.3679,0.8065 0.3910,0.8307 Q 0.4141,0.8549 0.4410,0.8742 Q 0.4679,0.8936 0.4615,0.9081 Q 0.4551,0.9226 0.4699,0.9353 Q 0.4846,0.9480 0.4910,0.9649 Q 0.4974,0.9819 0.5083,0.9722 Q 0.5192,0.9625 0.5237,0.9480 Q 0.5282,0.9335 0.5372,0.9287 Q 0.5462,0.9238 0.5404,0.9081 Q 0.5346,0.8924 0.5737,0.8579 Q 0.6128,0.8235 0.6186,0.8235 Q 0.6244,0.8235 0.6244,0.8186 Q 0.6244,0.8138 0.6699,0.7775 Q 0.7154,0.7412 0.7218,0.7310 Q 0.7282,0.7207 0.7333,0.7207 Q 0.7385,0.7207 0.7385,0.7152 Q 0.7385,0.7098 0.7750,0.6741 Q 0.8115,0.6385 0.8256,0.6161 Q 0.8397,0.5937 0.8506,0.5901 Q 0.8615,0.5865 0.8609,0.5744 Q 0.8603,0.5623 0.8692,0.5611 Q 0.8782,0.5599 0.8750,0.5520 Q 0.8718,0.5441 0.8846,0.5260 Q 0.8974,0.5079 0.9032,0.4891 Q 0.9090,0.4704 0.9160,0.4698 Q 0.9231,0.4692 0.9205,0.4583 Q 0.9179,0.4474 0.9308,0.4045 Q 0.9436,0.3615 0.9436,0.3017 Q 0.9436,0.2418 0.9494,0.2412 Q 0.9551,0.2406 0.9551,0.2340 Q 0.9551,0.2273 0.9474,0.2267 Q 0.9397,0.2261 0.9449,0.2183 Q 0.9500,0.2104 0.9436,0.2104 Q 0.9372,0.2104 0.9346,0.2037 Q 0.9321,0.1971 0.9346,0.1844 Q 0.9372,0.1717 0.9282,0.1681 Q 0.9192,0.1644 0.9212,0.1536 Q 0.9231,0.1427 0.9154,0.1421 Q 0.9077,0.1415 0.9083,0.1312 Q 0.9090,0.1209 0.8923,0.1010 Q 0.8756,0.0810 0.8635,0.0792 Q 0.8513,0.0774 0.8333,0.0580 Q 0.8154,0.0387 0.7788,0.0326 Q 0.7423,0.0266 0.7423,0.0212 Z"/>
+            </clipPath>
+            <!-- Pointed ogee arch (mandap/mihrab style) for event card photos -->
+            <clipPath id="archClipPath" clipPathUnits="objectBoundingBox">
+              <path d="M0,1 L0,0.5 C0,0.35 0.05,0.22 0.18,0.13 C0.3,0.05 0.4,0.02 0.5,0 C0.6,0.02 0.7,0.05 0.82,0.13 C0.95,0.22 1,0.35 1,0.5 L1,1 Z"/>
+            </clipPath>
+          </defs>
+        </svg>
+
+        <div id="hero-video-container">
+          <video id="hero-video"
+                 loop muted playsinline preload="auto"
+                 poster=""></video>
+          <!-- Visible only until a real video is wired up via CONFIG.hero.videoSrc -->
+          <div id="hero-video-waiting" class="dev-waiting-label">
+            Hero background video will render here<br>once uploaded
+          </div>
+        </div>
+
+        <div class="hero-content-layer">
+
+          <img class="hero-emblem reveal-pop" src="assets/images/decorations/top-emblem.png" alt="">
+
+          <div class="hero-welcome-heading reveal-pop reveal-delay-1">
+            <div class="hero-welcome-title" id="hero-welcome-title">Welcome</div>
+            <div class="hero-welcome-subtitle" id="hero-welcome-subtitle">To Our Beginning</div>
+          </div>
+
+          <img class="hero-divider-lotus reveal-fade-rise reveal-delay-2" src="assets/images/decorations/divider-lotus.png" alt="">
+
+          <div class="hero-heart-frame reveal-pop reveal-delay-3">
+            <div class="heart-media-clip">
+              <!-- Exactly one of these is shown, per CONFIG.hero.heartMedia.type -->
+              <img id="heart-media-photo" src="" alt="">
+              <video id="heart-media-video" loop muted playsinline preload="auto" style="display:none"></video>
+            </div>
+            <img class="heart-frame-overlay" src="assets/images/decorations/heart-frame-new.png" alt="">
+          </div>
+
+          <!-- Sequenced choreography: groom name slides from the left,
+               rings pop in at center, bride name slides from the right —
+               all triggered together when this row scrolls into view. -->
+          <div class="hero-names-row reveal-fade-rise reveal-delay-4">
+            <span class="hero-name hero-name-groom" id="hero-groom-name">Arjun</span>
+            <img class="hero-rings-icon" src="assets/images/decorations/rings.png" alt="">
+            <span class="hero-name hero-name-bride" id="hero-bride-name">Meghana</span>
+          </div>
+
+          <img class="hero-divider-lotus reveal-fade-rise" src="assets/images/decorations/divider-lotus.png" alt="">
+
+          <div class="hero-tagline-text reveal-fade-rise" id="hero-tagline">Forever &amp; Always</div>
+
+          <img class="hero-divider-lotus reveal-fade-rise" src="assets/images/decorations/divider-lotus.png" alt="">
+
+          <div class="hero-plaque reveal-pop" id="hero-plaque">
+            <img src="assets/images/decorations/save-date-plaque.png" alt="">
+            <div class="plaque-shimmer"></div>
+            <div class="plaque-text-layer">
+              <span class="plaque-text-savedate" id="plaque-savedate-text">Save The Date</span>
+              <span class="plaque-text-date" id="plaque-date-text"></span>
+            </div>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- =============================================================
+           SECTION 3: EVENTS — Wedding + Reception, arch-photo card style
+           (matching your earlier reference). Each card's photo currently
+           defaults to the quote photo — swap CONFIG.events.items[].photo
+           to a real photo per event whenever you have one.
+      ============================================================= -->
+      <section id="events-section" aria-label="Wedding events" class="content-section">
+        <div class="section-bg-container">
+          <img class="parallax-bg" src="assets/images/backgrounds/events-bg.png" alt="">
+        </div>
+        <div class="section-content-layer">
+
+          <div class="events-heading reveal-pop">
+            <div class="events-heading-title" id="events-heading-title">Our Events</div>
+            <!-- Ornamental flourish under the title (matches reference) -->
+            <svg class="events-heading-flourish" viewBox="0 0 200 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 10 H80" stroke="var(--color-gold)" stroke-width="1" stroke-linecap="round"/>
+              <path d="M190 10 H120" stroke="var(--color-gold)" stroke-width="1" stroke-linecap="round"/>
+              <path d="M100 4 C104 4 106 7 100 10 C94 7 96 4 100 4 Z M100 16 C104 16 106 13 100 10 C94 13 96 16 100 16 Z" fill="var(--color-gold)"/>
+              <circle cx="85" cy="10" r="1.5" fill="var(--color-gold)"/>
+              <circle cx="115" cy="10" r="1.5" fill="var(--color-gold)"/>
+            </svg>
+            <div class="events-heading-sub" id="events-heading-sub">Celebrate With Us</div>
+          </div>
+
+          <div class="events-cards" id="events-cards">
+            <!-- Event cards injected here by JS from CONFIG.events.items -->
+          </div>
+
+          <!-- Countdown timer — same card styling, shown below Muhurta -->
+          <div class="countdown-card reveal-pop" id="countdown-card">
+            <div class="countdown-label" id="countdown-label">Counting Down To Our Big Day</div>
+            <div class="countdown-units">
+              <div class="countdown-unit">
+                <span class="countdown-num" id="cd-days">00</span>
+                <span class="countdown-name">Days</span>
+              </div>
+              <span class="countdown-sep">:</span>
+              <div class="countdown-unit">
+                <span class="countdown-num" id="cd-hours">00</span>
+                <span class="countdown-name">Hours</span>
+              </div>
+              <span class="countdown-sep">:</span>
+              <div class="countdown-unit">
+                <span class="countdown-num" id="cd-mins">00</span>
+                <span class="countdown-name">Mins</span>
+              </div>
+              <span class="countdown-sep">:</span>
+              <div class="countdown-unit">
+                <span class="countdown-num" id="cd-secs">00</span>
+                <span class="countdown-name">Secs</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- =============================================================
+           SECTION 4: PHOTO GALLERY — fanned photo strip + pull-quote.
+           Photos default to a placeholder; swap CONFIG.gallery.photos
+           for real couple pictures when ready.
+      ============================================================= -->
+      <section id="gallery-section" aria-label="Photo gallery" class="content-section">
+        <div class="section-bg-container">
+          <img class="parallax-bg" src="assets/images/backgrounds/events-bg.png" alt="">
+        </div>
+        <div class="section-content-layer">
+          <div class="gallery-heading reveal-pop">
+            <div class="gallery-heading-title" id="gallery-heading-title">Our Moments</div>
+            <svg class="events-heading-flourish" viewBox="0 0 200 20" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 10 H80" stroke="var(--color-gold)" stroke-width="1" stroke-linecap="round"/>
+              <path d="M190 10 H120" stroke="var(--color-gold)" stroke-width="1" stroke-linecap="round"/>
+              <path d="M100 4 C104 4 106 7 100 10 C94 7 96 4 100 4 Z M100 16 C104 16 106 13 100 10 C94 13 96 16 100 16 Z" fill="var(--color-gold)"/>
+            </svg>
+            <div class="gallery-heading-sub" id="gallery-heading-sub"></div>
+          </div>
+
+          <div class="gallery-carousel reveal-pop reveal-delay-1" id="gallery-carousel">
+            <div class="gallery-track" id="gallery-track">
+              <!-- Cards injected by JS; positioned every frame via
+                   transform3d along a curved virtual wheel. -->
+            </div>
+          </div>
+
+          <div class="gallery-quote reveal-fade-rise" id="gallery-quote"></div>
+        </div>
+      </section>
+
+      <!-- =============================================================
+           SECTION 5: LOCATION / ADDRESS — venue card + maps link.
+      ============================================================= -->
+      <section id="location-section" aria-label="Venue location" class="content-section">
+        <div class="section-bg-container">
+          <img class="parallax-bg" src="assets/images/backgrounds/events-bg.png" alt="">
+        </div>
+        <div class="section-content-layer location-content-layer">
+
+          <!-- Heading — deliberately compact (40-50% smaller than other
+               section headings) and pulled toward the top. -->
+          <div class="location-heading-compact reveal-pop">
+            <div class="location-heading-title" id="location-heading-title">Our Location</div>
+            <div class="location-heading-sub" id="location-heading-sub"></div>
+          </div>
+
+          <!-- Single unified premium card: photo (clickable -> lightbox)
+               with glassmorphism name/pin overlay, address, maps button,
+               and a small live map preview — all in one card, not stacked
+               separate blocks. -->
+          <div class="location-premium-card reveal-fade-rise">
+
+            <div class="location-photo-wrap" id="location-photo-trigger" role="button" tabindex="0" aria-label="View venue photo full-screen">
+              <img class="location-photo parallax-bg" id="location-venue-photo" src="" alt="">
+              <div class="location-photo-glass">
+                <svg class="location-pin-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                  <circle cx="12" cy="9" r="2.4" stroke="currentColor" stroke-width="1.6"/>
+                </svg>
+                <div class="location-venue-name" id="location-venue-name"></div>
+              </div>
+              <div class="location-expand-hint">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M9 3H3v6M15 3h6v6M9 21H3v-6M15 21h6v-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              </div>
+            </div>
+
+            <div class="location-card-body">
+              <div class="location-address" id="location-address"></div>
+
+              <!-- Static decorative map — no external embed/network call,
+                   so it can never show a blocked-host error like the
+                   Google Maps iframe did in some environments. Purely
+                   illustrative: a stylized pin-drop on soft road lines,
+                   matching the gold/cream theme exactly. -->
+              <div class="location-map-static" aria-hidden="true">
+                <svg viewBox="0 0 320 110" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M0 30 Q80 10 160 32 T320 24" stroke="var(--color-gold)" stroke-width="1" fill="none" opacity="0.35"/>
+                  <path d="M0 70 Q90 90 170 68 T320 78" stroke="var(--color-gold)" stroke-width="1" fill="none" opacity="0.35"/>
+                  <path d="M60 0 Q80 55 55 110" stroke="var(--color-gold)" stroke-width="1" fill="none" opacity="0.3"/>
+                  <path d="M250 0 Q230 55 265 110" stroke="var(--color-gold)" stroke-width="1" fill="none" opacity="0.3"/>
+                  <path d="M160 0 V110" stroke="var(--color-gold)" stroke-width="0.75" fill="none" opacity="0.22" stroke-dasharray="2 4"/>
+                  <circle cx="160" cy="55" r="14" fill="var(--color-gold)" opacity="0.14"/>
+                  <path d="M160 42a13 13 0 0 1 13 13c0 9-13 24-13 24s-13-15-13-24a13 13 0 0 1 13-13z"
+                        fill="var(--color-gold)" stroke="#a97e35" stroke-width="1"/>
+                  <circle cx="160" cy="55" r="4.5" fill="#fffaf0"/>
+                </svg>
+              </div>
+
+              <a class="location-maps-btn" id="location-maps-btn" href="#" target="_blank" rel="noopener">
+                <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.3" stroke="currentColor" stroke-width="1.5"/></svg>
+                <span>Open in Google Maps</span>
+              </a>
+            </div>
+
+          </div>
+
+          <div class="location-closing reveal-fade-rise" id="location-closing"></div>
+
+        </div>
+      </section>
+    </main>
+
+    <!-- =================================================================
+         VENUE PHOTO LIGHTBOX — full-screen, Apple-style zoom-open,
+         blurred/darkened backdrop, pinch-to-zoom + pan on mobile.
+         Lives outside <main> so it can overlay the entire frame.
+    ================================================================= -->
+    <div class="location-lightbox" id="location-lightbox" aria-hidden="true">
+      <div class="location-lightbox-backdrop"></div>
+      <button class="location-lightbox-close" id="location-lightbox-close" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+      <div class="location-lightbox-stage" id="location-lightbox-stage">
+        <img id="location-lightbox-img" src="" alt="">
+      </div>
+    </div>
+
+  </div>
+
+<script>
+  /* =========================================================================
+     CONFIG — EDIT THIS OBJECT ONLY TO REUSE TEMPLATE FOR A NEW COUPLE
+     Every editable piece of content across the entire site will live here
+     as sections are added. Splash-screen-relevant fields are active now;
+     later fields are stubbed in and will be wired up section by section.
+  ========================================================================= */
+  const CONFIG = {
+    couple: {
+      brideName: "Meghana",
+      groomName: "Arjun",
+      tagline: "Forever & Always"
+    },
+    splash: {
+      videoSrc: "assets/video/splash.mp4",
+      tapButtonSrc: "assets/images/buttons/tap-to-open.png",
+      quotePhotoSrc: "assets/images/couple/quote-bg.jpg",
+      quote: "With the blessings of our families, we joyfully invite you to be part of our wedding celebration.",
+      quoteDurationMs: 3000
+    },
+    music: {
+      src: "assets/audio/background-music.mp3"
+    },
+    hero: {
+      videoSrc: "assets/video/hero.mp4",
+
+      heading: {
+        title: "Welcome",
+        subtitle: "To Our Beginning"
+      },
+
+      // Heart frame interior — set type to "image" or "video".
+      // For "video": provide videoSrc instead of src, e.g.
+      //   heartMedia: { type: "video", videoSrc: "assets/video/heart-clip.mp4" }
+      heartMedia: {
+        type: "image",
+        src: "assets/images/couple/quote-bg.jpg"
+      },
+
+      // Save-the-date plaque: shows savedateLabel first, then reveals date
+      savedateLabel: "Save The Date",
+      weddingDate: "25th September 2026"
+    },
+    events: {
+      heading: "Our Events",
+      subheading: "Join us as we celebrate love, laughter and happily ever after.",
+      // Live countdown to the wedding moment. Set this to the actual
+      // ceremony date/time in ISO format (local time).
+      countdownTarget: "2026-09-25T06:05:00",
+      countdownLabel: "Counting Down To Our Big Day",
+      // Edit dates/times/venue here — and set each item's "photo" to a
+      // real uploaded photo once you have one for that event.
+      items: [
+        {
+          title: "Reception",
+          date: "24th September 2026",
+          time: "07:00 PM Onwards",
+          venue: "Venue Name, City",
+          photo: "assets/images/events/reception-sofa.jpg"
+        },
+        {
+          title: "Muhurta",
+          date: "25th September 2026",
+          time: "06:05 AM – 07:05 AM",
+          venue: "Venue Name, City",
+          photo: "assets/images/events/muhurta-mantapa.jpg"
+        }
+      ]
+    },
+    gallery: {
+      heading: "Our Moments",
+      subheading: "A glimpse of our story, made of little moments and big love.",
+      quote: "Every moment with you feels like magic. This is just the beginning of our forever.",
+      // Replace these with real couple photos when ready. Uses the quote
+      // photo as a placeholder for now so the layout is visible.
+      photos: [
+        "assets/images/couple/quote-bg.jpg",
+        "assets/images/couple/quote-bg.jpg",
+        "assets/images/couple/quote-bg.jpg",
+        "assets/images/couple/quote-bg.jpg",
+        "assets/images/couple/quote-bg.jpg"
+      ]
+    },
+    location: {
+      heading: "Our Location",
+      subheading: "We can't wait to celebrate with you!",
+      venueName: "The Grand Riverside",
+      address: "123, Riverside Drive, Near Palace Grounds, Bangalore – 560001",
+      mapsUrl: "https://maps.google.com/?q=The+Grand+Riverside+Bangalore",
+      // Real venue photo — replace when you have one.
+      venuePhoto: "assets/images/location/venue-photo.jpg",
+      closingQuote: "Your presence will make our day truly special."
+    }
+    // Additional sections (rsvp, theme colors) will be added here as each
+    // section is approved and built.
+  };
+
+  /* =========================================================================
+     INIT: Inject CONFIG content into DOM
+     (Kept isolated so future sections just add their own init function.)
+  ========================================================================= */
+  function initSplashContent() {
+    // Names shown inside the heart during the splash video
+    document.getElementById('heart-groom-name').textContent = CONFIG.couple.groomName;
+    document.getElementById('heart-bride-name').textContent = CONFIG.couple.brideName;
+
+    // Background photo behind the quote — driven by CONFIG so swapping
+    // clients only ever requires editing CONFIG, never the markup.
+    document.getElementById('quote-bg-photo').src = CONFIG.splash.quotePhotoSrc;
+
+    // Split the quote into individual words, each wrapped in its own span,
+    // so CSS can fade them in one by one. Timing is computed so the full
+    // reveal takes roughly CONFIG.splash.quoteDurationMs (~5s) in total.
+    const quoteEl = document.getElementById('quote-text');
+    const words = CONFIG.splash.quote.split(' ');
+    const stepMs = CONFIG.splash.quoteDurationMs / words.length;
+
+    quoteEl.innerHTML = words
+      .map((word, i) => `<span class="quote-word" style="transition-delay:${(i * stepMs / 1000).toFixed(2)}s">${word}</span>`)
+      .join(' ');
+  }
+
+  /* =========================================================================
+     SPLASH SCREEN LOGIC
+     - Idle: video shows its own poster frame, glowing button pulses
+     - On button tap: button disappears immediately (no lingering), video plays
+     - On video end: quote overlay fades in — couple photo behind slowly
+       zooms in while the quote reveals word by word over ~5s
+     - After a pause: whole splash fades out (hook point for Hero reveal)
+  ========================================================================= */
+  function initSplashScreen() {
+    const splash    = document.getElementById('splash-screen');
+    const video     = document.getElementById('splash-video');
+    const tapButton = document.getElementById('tap-button');
+    const quoteOv   = document.getElementById('quote-overlay');
+    const heartText = document.getElementById('heart-text');
+
+    // ---- Asset load diagnostics -----------------------------------------
+    // If the video or button image fail to load (wrong path / missing file
+    // on disk), warn loudly in the console instead of failing silently as
+    // a blank screen. Open DevTools (F12) > Console to see these.
+    video.addEventListener('error', () => {
+      console.error('[Splash] Video failed to load. Check that this file exists:', CONFIG.splash.videoSrc);
+    });
+    const tapImg = tapButton.querySelector('img');
+    tapImg.addEventListener('error', () => {
+      console.error('[Splash] Tap button image failed to load. Check that this file exists:', CONFIG.splash.tapButtonSrc);
+    });
+    document.getElementById('quote-bg-photo').addEventListener('error', () => {
+      console.error('[Splash] Quote background photo failed to load. Check that this file exists:', CONFIG.splash.quotePhotoSrc);
+    });
+
+    // No poster image is used — force the video itself to paint its first
+    // frame as soon as it has enough data, so it appears instantly on load.
+    // The heart (and its names) are visible in this very first frame, so
+    // the names fade in here too — on load, not waiting for the tap.
+    video.addEventListener('loadeddata', () => {
+      if (video.currentTime === 0) {
+        video.currentTime = 0.01;
+      }
+      window.setTimeout(() => heartText.classList.add('is-visible'), 300);
+    });
+
+    let hasEntered = false;
+
+    tapButton.addEventListener('click', () => {
+      if (hasEntered) return;
+      hasEntered = true;
+
+      // Button disappears cleanly and permanently — no further action tied to it
+      tapButton.classList.add('is-tapped');
+
+      video.currentTime = 0;
+      video.muted = true; // required for guaranteed autoplay after gesture on some browsers
+      const playPromise = video.play();
+      if (playPromise !== undefined) {
+        playPromise.catch(() => {
+          // Fallback: if playback fails, still proceed to the quote overlay
+          showQuoteOverlay();
+        });
+      }
+
+      // Names are already visible from the idle screen — they simply stay
+      // visible through the tap, then fade out right as the doors begin
+      // opening (the heart vanishes at that same point in the footage).
+      window.setTimeout(() => heartText.classList.remove('is-visible'), 1500);
+
+      // Start background music on this same user gesture (required by
+      // browser autoplay policies) and reveal the floating toggle button.
+      startBackgroundMusic();
+    });
+
+    video.addEventListener('ended', showQuoteOverlay);
+
+    function showQuoteOverlay() {
+      quoteOv.classList.add('is-visible');
+
+      // Reveal each quote word in sequence, then trigger every word's
+      // fade-in by toggling its class (the inline transition-delay set
+      // in initSplashContent staggers the actual visual timing).
+      document.querySelectorAll('.quote-word').forEach(word => {
+        word.classList.add('is-shown');
+      });
+
+      // After the quote has fully revealed (~3s) and had a moment to be
+      // read, transition to Hero.
+      window.setTimeout(() => {
+        transitionToHero();
+      }, CONFIG.splash.quoteDurationMs + 1400);
+    }
+
+    function transitionToHero() {
+      splash.classList.add('is-leaving');
+      // Reveal Hero at the same moment splash begins fading — both cross
+      // through the shared ivory/cream tone, so it reads as one smooth
+      // whitish-creamy wash rather than a hard cut or a flash of blank page.
+      if (window.revealHero) window.revealHero();
+
+      // Once fade-out finishes, remove splash from layout entirely so it
+      // never blocks scroll/interaction with sections built after it.
+      window.setTimeout(() => {
+        splash.style.display = 'none';
+      }, 1100);
+    }
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    initSplashContent();
+    initSplashScreen();
+    initMusic();
+    initHeroSection();
+    initEventsSection();
+    initGallerySection();
+    initLocationSection();
+    // NOTE: initScrollReveal() is deliberately NOT called here. Hero's
+    // content sits in the same initial viewport as the splash screen, so
+    // starting the IntersectionObserver this early would mark it "already
+    // revealed" while still hidden behind the splash — meaning by the
+    // time Hero actually faded in, the animation had silently already
+    // finished, and nothing appeared to happen. It's started instead at
+    // the exact moment Hero becomes visible (see revealHero() below).
+    // initEventsSection() runs now (not deferred) because it builds the
+    // card markup itself — it just needs to exist in the DOM before
+    // initScrollReveal() queries for .reveal-fade-rise/.reveal-pop
+    // elements later; Events is below the fold, so no premature-reveal
+    // risk like Hero has.
+  });
+
+  /* =========================================================================
+     SCROLL REVEAL ENGINE (site-wide, reusable)
+     Powers .reveal-fade-rise (Intersection Observer, one-time reveal) and
+     .parallax-bg (rAF-throttled transform shift) for every section from
+     here forward. Sections only need to add these class names in their
+     markup — no per-section JavaScript required.
+  ========================================================================= */
+  function initScrollReveal() {
+    const appFrame = document.getElementById('app-frame');
+    if (!appFrame) return;
+
+    // ---- Fade + rise content reveal --------------------------------------
+    const revealEls = document.querySelectorAll('.reveal-fade-rise, .reveal-pop');
+    if (revealEls.length && 'IntersectionObserver' in window) {
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-in-view');
+            observer.unobserve(entry.target); // reveal once, not on every scroll
+          }
+        });
+      }, { root: appFrame, threshold: 0.18 });
+
+      revealEls.forEach(el => observer.observe(el));
+    } else {
+      // Fallback: no IO support — just show everything immediately
+      revealEls.forEach(el => el.classList.add('is-in-view'));
+    }
+
+    // ---- HYBRID CINEMATIC SCROLL -----------------------------------------
+    // Behaviour (per spec):
+    //  • Free native scrolling; proximity snap handled in CSS (never locks).
+    //  • Each section triggers its cinematic entrance when ~70% visible:
+    //    content translates up 40px while fading 0->100%.
+    //  • The section being left behind gently fades to 85% opacity (not 0),
+    //    so sections overlap softly during the transition.
+    //  • Background parallax moves slower (0.25 rate).
+    //  • prefers-reduced-motion disables the motion (handled in CSS + guard).
+    const prefersReduced = window.matchMedia &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    const parallaxEls = document.querySelectorAll('.parallax-bg');
+    const cineSections = Array.from(document.querySelectorAll('.content-section'));
+
+    // Cinematic entrance: fire when a section is ~70% visible. Once entered
+    // it stays entered (we don't want it to re-hide when scrolled past).
+    if ('IntersectionObserver' in window && !prefersReduced) {
+      const cineObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('cine-entered');
+            cineObserver.unobserve(entry.target);
+          }
+        });
+      }, { root: appFrame, threshold: 0.35 });
+      cineSections.forEach(s => cineObserver.observe(s));
+    } else {
+      cineSections.forEach(s => s.classList.add('cine-entered'));
+    }
+
+    if (prefersReduced) {
+      return; // no parallax / opacity scrubbing under reduced motion
+    }
+
+    // All full-screen sections participate in the soft overlap fade.
+    const fadeSections = Array.from(
+      document.querySelectorAll('#hero-section, .content-section')
+    );
+
+    let ticking = false;
+
+    function updateOnScroll() {
+      const frameRect = appFrame.getBoundingClientRect();
+      const frameH = frameRect.height;
+
+      // Parallax — gentler 0.25 rate for a calmer, more premium drift.
+      parallaxEls.forEach(el => {
+        const parent = el.closest('section') || el.parentElement;
+        const rect = parent.getBoundingClientRect();
+        const relativeTop = rect.top - frameRect.top;
+        const offset = relativeTop * 0.12;
+        el.style.setProperty('--px', `${offset.toFixed(1)}px`);
+      });
+
+      // Soft overlap fade: a section leaving through the top eases down to
+      // 85% opacity (not 0), so the outgoing and incoming sections overlap
+      // gently rather than one hard-cutting to black/blank.
+      fadeSections.forEach(section => {
+        if (section.id === 'hero-section' && !section.classList.contains('is-visible')) {
+          return;
+        }
+        const rect = section.getBoundingClientRect();
+        const top = rect.top - frameRect.top;
+        const bottom = top + rect.height;
+
+        let opacity = 1;
+        if (bottom < frameH) {
+          // As the section's bottom rises from the full frame height up to
+          // the top edge, ease opacity from 1.0 down to 0.85.
+          const progress = Math.max(0, Math.min(1, bottom / frameH));
+          opacity = 0.85 + 0.15 * progress;
+        }
+        section.style.opacity = opacity.toFixed(3);
+      });
+
+      ticking = false;
+    }
+
+    appFrame.addEventListener('scroll', () => {
+      if (!ticking) {
+        window.requestAnimationFrame(updateOnScroll);
+        ticking = true;
+      }
+    }, { passive: true });
+
+    updateOnScroll();
+  }
+
+  /* =========================================================================
+     SECTION 2: HERO — Layer 1 (video) + Layer 2 (welcome content)
+     - Wires the background video IF CONFIG.hero.videoSrc has been filled
+       in; otherwise leaves the marked waiting container visible
+     - Injects heading, names, tagline from CONFIG
+     - Wires the heart frame's interior media — image OR video, per
+       CONFIG.hero.heartMedia.type — the frame itself (built from the
+       shared SVG clip-path) never needs to change either way
+     - Runs the save-the-date plaque's two-stage reveal once it scrolls
+       into view: holds on the label, then transitions to the date with
+       a soft gold light-sweep
+     - Exposes window.revealHero() so the splash screen can trigger the
+       whitish-creamy fade-in at the right moment
+  ========================================================================= */
+  function initHeroSection() {
+    const heroVideo   = document.getElementById('hero-video');
+    const waitingNote = document.getElementById('hero-video-waiting');
+
+    if (CONFIG.hero.videoSrc) {
+      heroVideo.src = CONFIG.hero.videoSrc;
+      heroVideo.addEventListener('error', () => {
+        console.error('[Hero] Background video failed to load. Check that this file exists:', CONFIG.hero.videoSrc);
+        waitingNote.classList.add('is-visible');
+      });
+      heroVideo.play().catch(() => {
+        /* Autoplay may be blocked on some browsers; harmless for a muted
+           looping ambient background — it will start on first interaction. */
+      });
+    } else {
+      // No video configured at all — show the waiting note deliberately
+      waitingNote.classList.add('is-visible');
+    }
+
+    // ---- Text content ------------------------------------------------
+    document.getElementById('hero-welcome-title').textContent = CONFIG.hero.heading.title;
+    document.getElementById('hero-welcome-subtitle').textContent = CONFIG.hero.heading.subtitle;
+    document.getElementById('hero-groom-name').textContent = CONFIG.couple.groomName;
+    document.getElementById('hero-bride-name').textContent = CONFIG.couple.brideName;
+    document.getElementById('hero-tagline').textContent = CONFIG.couple.tagline;
+
+    // ---- Heart frame interior: image or video, per CONFIG ------------
+    const heartPhoto = document.getElementById('heart-media-photo');
+    const heartVideo = document.getElementById('heart-media-video');
+
+    if (CONFIG.hero.heartMedia.type === 'video') {
+      heartPhoto.style.display = 'none';
+      heartVideo.style.display = 'block';
+      heartVideo.src = CONFIG.hero.heartMedia.videoSrc;
+      heartVideo.addEventListener('error', () => {
+        console.error('[Hero] Heart video failed to load. Check that this file exists:', CONFIG.hero.heartMedia.videoSrc);
+      });
+      heartVideo.play().catch(() => {});
+    } else {
+      heartVideo.style.display = 'none';
+      heartPhoto.style.display = 'block';
+      heartPhoto.src = CONFIG.hero.heartMedia.src;
+      heartPhoto.addEventListener('error', () => {
+        console.error('[Hero] Heart photo failed to load. Check that this file exists:', CONFIG.hero.heartMedia.src);
+      });
+    }
+
+    // ---- Save-the-date plaque: label first, then reveal the date -----
+    const plaque       = document.getElementById('hero-plaque');
+    const savedateText = document.getElementById('plaque-savedate-text');
+    const dateText      = document.getElementById('plaque-date-text');
+    const shimmer       = plaque.querySelector('.plaque-shimmer');
+
+    savedateText.textContent = CONFIG.hero.savedateLabel;
+    dateText.textContent = CONFIG.hero.weddingDate;
+
+    // Plaque reveal is triggered when the BRIDE name finishes animating
+    // in (per request: "activate it after Meghana appears"), not by the
+    // plaque's own scroll position. This guarantees the sequence always
+    // plays in the right order and is visible, regardless of where the
+    // plaque happens to sit on screen. Runs once.
+    let plaqueRevealed = false;
+    function runPlaqueSequence() {
+      if (plaqueRevealed) return;
+      plaqueRevealed = true;
+      // "Save The Date" appears, holds for 2s, then dissolves as the date
+      // reveals with the golden light-sweep (per request).
+      savedateText.classList.add('is-shown');
+      window.setTimeout(() => {
+        savedateText.classList.remove('is-shown');
+        shimmer.classList.add('is-sweeping');
+        window.setTimeout(() => {
+          dateText.classList.add('is-shown');
+        }, 250);
+      }, 2000);
+    }
+
+    window.attachPlaqueTrigger = function () {
+      const brideName = document.getElementById('hero-bride-name');
+      const namesRow = document.querySelector('.hero-names-row');
+
+      // Primary trigger: the bride name's own opacity transition ending.
+      brideName.addEventListener('transitionend', (e) => {
+        if (e.propertyName === 'opacity') {
+          // Start almost immediately after her name lands.
+          window.setTimeout(runPlaqueSequence, 0);
+        }
+      }, { once: true });
+
+      // Safety fallback: if for any reason the transitionend doesn't fire
+      // (e.g. reduced motion, or the row never scrolled into view within
+      // a reasonable time), still run the sequence once the names row is
+      // in view so the date is never left blank.
+      if ('IntersectionObserver' in window) {
+        const io = new IntersectionObserver((entries) => {
+          entries.forEach(entry => {
+            if (entry.isIntersecting) {
+              io.unobserve(namesRow);
+              // Names choreography totals ~3.1s; give it that plus a beat.
+              window.setTimeout(runPlaqueSequence, 3800);
+            }
+          });
+        }, { root: document.getElementById('app-frame'), threshold: 0.5 });
+        io.observe(namesRow);
+      }
+    };
+
+    window.revealHero = function () {
+      // Small pause before Hero starts appearing, so it doesn't feel like
+      // an abrupt cut right as the splash finishes.
+      window.setTimeout(() => {
+        const heroSection = document.getElementById('hero-section');
+        heroSection.classList.add('is-visible');
+        // Splash is done — allow scrolling into the sections below now.
+        document.getElementById('app-frame').classList.remove('scroll-locked');
+        // Once the 1.3s initial fade-in has finished, remove that slow
+        // opacity transition — otherwise it would lag the scroll-driven
+        // cross-dissolve (which needs to track scroll position instantly).
+        window.setTimeout(() => {
+          heroSection.style.transition = 'none';
+        }, 1400);
+        // Now that Hero is actually visible, start tracking which content
+        // has scrolled into view — this is what drives the pop/fade-rise
+        // entrance animations for the emblem, heading, heart, names, etc.
+        initScrollReveal();
+        // Attach the plaque trigger now — it waits for the bride name's
+        // reveal to finish before playing the Save-the-Date sequence.
+        window.setTimeout(() => {
+          if (window.attachPlaqueTrigger) window.attachPlaqueTrigger();
+        }, 0);
+      }, 1000);
+    };
+  }
+
+  /* =========================================================================
+     SECTION 3: EVENTS
+     Builds the heading + one arch-photo card per CONFIG.events.items entry.
+     Cards get reveal-pop with staggered delays so they pop in one after
+     another as the section scrolls into view (uses the same site-wide
+     scroll-reveal system as everything else — no bespoke JS needed here
+     beyond building the markup itself).
+  ========================================================================= */
+  function initEventsSection() {
+    document.getElementById('events-heading-title').textContent = CONFIG.events.heading;
+    document.getElementById('events-heading-sub').textContent = CONFIG.events.subheading;
+
+    const calendarIcon = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="3.5" y="5" width="17" height="16" rx="2" stroke="currentColor" stroke-width="1.4"/><path d="M3.5 9.5h17M8 3v3.5M16 3v3.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>`;
+    const clockIcon    = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><circle cx="12" cy="12" r="8.5" stroke="currentColor" stroke-width="1.4"/><path d="M12 7.5V12l3 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+    const pinIcon      = `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><circle cx="12" cy="9" r="2.3" stroke="currentColor" stroke-width="1.4"/></svg>`;
+
+    const cardsHTML = CONFIG.events.items.map((item, i) => `
+      <div class="event-card reveal-pop reveal-delay-${Math.min(i + 1, 4)}">
+        <div class="event-card-photo">
+          <div class="event-card-photo-clip">
+            <img src="${item.photo}" alt="">
+          </div>
+          <div class="event-card-photo-border"></div>
+        </div>
+        <div class="event-card-details">
+          <div class="event-card-title">${item.title}</div>
+          <div class="event-card-row event-card-row-date">${calendarIcon}<span>${item.date}</span></div>
+          <div class="event-card-row">${clockIcon}<span>${item.time}</span></div>
+          <div class="event-card-row">${pinIcon}<span>${item.venue}</span></div>
+        </div>
+      </div>
+    `).join('');
+
+    document.getElementById('events-cards').innerHTML = cardsHTML;
+
+    // Photo load diagnostics, consistent with the rest of the site
+    document.querySelectorAll('.event-card-photo-clip img').forEach((img, i) => {
+      img.addEventListener('error', () => {
+        console.error(`[Events] Photo for "${CONFIG.events.items[i].title}" failed to load:`, CONFIG.events.items[i].photo);
+      });
+    });
+
+    // ---- Live countdown to the wedding moment -------------------------
+    const cdLabel = document.getElementById('countdown-label');
+    if (cdLabel) cdLabel.textContent = CONFIG.events.countdownLabel;
+
+    const target = new Date(CONFIG.events.countdownTarget).getTime();
+    const elDays = document.getElementById('cd-days');
+    const elHours = document.getElementById('cd-hours');
+    const elMins = document.getElementById('cd-mins');
+    const elSecs = document.getElementById('cd-secs');
+
+    function pad(n) { return String(n).padStart(2, '0'); }
+
+    function tickCountdown() {
+      const now = Date.now();
+      let diff = Math.max(0, target - now);
+
+      const days = Math.floor(diff / 86400000); diff -= days * 86400000;
+      const hours = Math.floor(diff / 3600000); diff -= hours * 3600000;
+      const mins = Math.floor(diff / 60000); diff -= mins * 60000;
+      const secs = Math.floor(diff / 1000);
+
+      if (elDays)  elDays.textContent  = pad(days);
+      if (elHours) elHours.textContent = pad(hours);
+      if (elMins)  elMins.textContent  = pad(mins);
+      if (elSecs)  elSecs.textContent  = pad(secs);
+    }
+
+    if (!isNaN(target)) {
+      tickCountdown();
+      window.setInterval(tickCountdown, 1000);
+    } else {
+      console.error('[Events] Invalid countdownTarget date:', CONFIG.events.countdownTarget);
+    }
+  }
+
+  /* =========================================================================
+     SECTION 4: PHOTO GALLERY
+  ========================================================================= */
+  function initGallerySection() {
+    document.getElementById('gallery-heading-title').textContent = CONFIG.gallery.heading;
+    document.getElementById('gallery-heading-sub').textContent = CONFIG.gallery.subheading;
+    document.getElementById('gallery-quote').textContent = CONFIG.gallery.quote;
+    initGalleryCarousel();
+  }
+
+  /* -------------------------------------------------------------------------
+     ROLLING GALLERY CAROUSEL ENGINE
+     A continuous 3D coverflow: every card's position is a function of a
+     single continuous float "offset" (in slot units), recomputed every
+     animation frame directly via style.transform (GPU-composited, no
+     layout/reflow) — never a discrete "slide N of M" state machine, so
+     there's no seam or jump anywhere in the loop.
+
+     Modes:
+       auto      — offset increases at a constant slow rate (the endless
+                   right-to-left roll)
+       spring    — a mass-spring-damper pulls offset toward a target
+                   (used only for click-to-center, per spec)
+       dragging  — offset follows the finger 1:1
+       momentum  — offset keeps drifting from swipe velocity, decaying
+                   with friction, until it's slow enough to hand back to
+                   "auto" (or the inactivity timer forces it)
+  ------------------------------------------------------------------------- */
+  function initGalleryCarousel() {
+    const photos = CONFIG.gallery.photos || [];
+    const n = photos.length;
+    const carousel = document.getElementById('gallery-carousel');
+    const track = document.getElementById('gallery-track');
+    if (!n || !carousel || !track) return;
+
+    track.innerHTML = photos.map((src, i) => `
+      <div class="gallery-card" data-index="${i}">
+        <div class="gallery-card-inner"><img src="${src}" alt="" loading="lazy"></div>
+      </div>
+    `).join('');
+
+    const cards = Array.from(track.querySelectorAll('.gallery-card'));
+    cards.forEach((card, i) => {
+      card.querySelector('img').addEventListener('error', () => {
+        console.error(`[Gallery] Photo ${i + 1} failed to load:`, photos[i]);
+      });
+    });
+
+    // ---- Tunable "wheel" geometry ------------------------------------------
+    // Scaled up ~20-30% alongside the larger card/container sizes.
+    const SLOT_SPACING     = 138;   // px between slots along the arc
+    const ARC_DEPTH        = 40;    // how far side cards sink back/down
+    const ROTATE_Y_MAX     = 44;    // degrees — how much side cards turn in 3D
+    const HERO_SCALE       = 1.2;
+    const SCALE_FALLOFF    = 0.156; // tuned so center:edge ratio ≈ 1.35x at ad≈2
+    const MIN_SCALE        = 0.58;
+    const VISIBLE_DIST     = 2.7;   // beyond this, cards fade to fully invisible
+    const AUTO_SLOTS_PER_MS = 1 / 4600; // one full slot every ~4.6s — "very slow"
+    const RESUME_BLEND_MS  = 900;   // smooth ramp back up to auto speed
+    const INACTIVITY_MS    = 4000;  // per spec: resume 4s after last interaction
+
+    let offset = 0;
+    let velocity = 0;
+    let mode = 'auto';         // auto | spring | dragging | momentum | blending
+    let springTarget = 0;
+    let selectedIndex = null;
+    let lastTime = null;
+    let resumeTimer = null;
+    let rafId = null;
+    let blendStart = 0;
+
+    // Shortest signed distance from card i to the current center, with
+    // wraparound — this is what makes the loop seamless: a card approaching
+    // -2.7 and a card approaching +2.7 are the SAME transition point.
+    function signedDist(i, off) {
+      let d = (i - off) % n;
+      if (d < -n / 2) d += n;
+      if (d > n / 2) d -= n;
+      return d;
+    }
+
+    function easeOutCubic(t) { return 1 - Math.pow(1 - t, 3); }
+
+    function render() {
+      cards.forEach((card, i) => {
+        const d = signedDist(i, offset);
+        const ad = Math.abs(d);
+
+        const x = d * SLOT_SPACING;
+        const y = Math.pow(ad, 1.3) * ARC_DEPTH;
+        const z = -ad * 68;
+        const rotateY = Math.max(-ROTATE_Y_MAX, Math.min(ROTATE_Y_MAX, -d * (ROTATE_Y_MAX / 2)));
+        const scale = Math.max(MIN_SCALE, HERO_SCALE - SCALE_FALLOFF * ad);
+
+        let opacity = 1;
+        if (ad > VISIBLE_DIST) opacity = 0;
+        else if (ad > VISIBLE_DIST - 0.7) opacity = (VISIBLE_DIST - ad) / 0.7;
+
+        card.style.transform =
+          `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, ${z.toFixed(1)}px) rotateY(${rotateY.toFixed(1)}deg) scale(${scale.toFixed(3)})`;
+        card.style.zIndex = Math.round(100 - ad * 10);
+        card.style.opacity = opacity.toFixed(3);
+        card.style.pointerEvents = opacity < 0.15 ? 'none' : 'auto';
+
+        // Depth (1 = center hero, 0 = far edge) drives shadow strength via
+        // a CSS custom property (see .gallery-card-inner) rather than an
+        // inline box-shadow — keeps hover/selected CSS states able to
+        // cleanly override it.
+        const depth = Math.max(0, 1 - ad / 2.2);
+        card.style.setProperty('--depth', depth.toFixed(3));
+
+        // Brightness dims gently with distance so the hero card "pops" —
+        // boosted further while selected, dimmed further if a DIFFERENT
+        // card is selected (keeps the chosen photo the clear centerpiece).
+        let brightness;
+        if (i === selectedIndex) brightness = 1.12;
+        else brightness = Math.max(0.72, 1 - 0.08 * ad);
+        card.querySelector('.gallery-card-inner img').style.filter = `brightness(${brightness.toFixed(3)})`;
+      });
+    }
+
+    function loop(ts) {
+      if (lastTime === null) lastTime = ts;
+      const dt = Math.min(48, ts - lastTime); // clamp to avoid huge jumps on tab-away
+      lastTime = ts;
+
+      if (mode === 'auto') {
+        offset += AUTO_SLOTS_PER_MS * dt;
+      } else if (mode === 'blending') {
+        // Smoothly ramps speed 0 -> full auto rate, so resuming after a
+        // click-select or a swipe never feels like a sudden kick-start.
+        const t = Math.min(1, (ts - blendStart) / RESUME_BLEND_MS);
+        const eased = easeOutCubic(t);
+        offset += AUTO_SLOTS_PER_MS * eased * dt;
+        if (t >= 1) mode = 'auto';
+      } else if (mode === 'spring') {
+        // Mass-spring-damper — gives the click-to-center move a natural,
+        // slightly elastic settle rather than a mechanical linear tween.
+        const diff = springTarget - offset;
+        velocity += diff * 0.02;
+        velocity *= 0.8;
+        offset += velocity;
+        if (Math.abs(diff) < 0.0015 && Math.abs(velocity) < 0.0015) {
+          offset = springTarget;
+          velocity = 0;
+          mode = 'paused';
+        }
+      } else if (mode === 'momentum') {
+        offset += velocity * dt;
+        velocity *= 0.93;
+        if (Math.abs(velocity) < 0.00006) {
+          velocity = 0;
+          // Hand off to a smooth ramp rather than snapping straight to
+          // constant auto speed.
+          mode = 'blending';
+          blendStart = ts;
+        }
+      }
+      // 'dragging' and 'paused' modes: offset is only changed by their
+      // respective event handlers, not here.
+
+      render();
+      rafId = requestAnimationFrame(loop);
+    }
+    rafId = requestAnimationFrame(loop);
+
+    function selectCard(i) {
+      window.clearTimeout(resumeTimer);
+      selectedIndex = i;
+      carousel.classList.add('has-selection');
+      cards.forEach(c => c.classList.remove('is-selected'));
+      cards[i].classList.add('is-selected');
+      // Animate (via spring) so this card's distance becomes exactly 0.
+      springTarget = offset + signedDist(i, offset);
+      velocity = 0;
+      mode = 'spring';
+      scheduleAutoResume();
+    }
+
+    function deselectAndResume() {
+      window.clearTimeout(resumeTimer);
+      selectedIndex = null;
+      carousel.classList.remove('has-selection');
+      cards.forEach(c => c.classList.remove('is-selected'));
+      mode = 'blending';
+      blendStart = performance.now();
+    }
+
+    cards.forEach((card, i) => {
+      card.addEventListener('click', (e) => {
+        e.stopPropagation();
+        if (selectedIndex === i) {
+          deselectAndResume();
+        } else {
+          selectCard(i);
+        }
+      });
+    });
+
+    // Clicking the carousel background (not a card) resumes rolling.
+    carousel.addEventListener('click', () => {
+      if (selectedIndex !== null) deselectAndResume();
+    });
+
+    function scheduleAutoResume() {
+      window.clearTimeout(resumeTimer);
+      resumeTimer = window.setTimeout(() => {
+        if (mode !== 'dragging') {
+          selectedIndex = null;
+          carousel.classList.remove('has-selection');
+          cards.forEach(c => c.classList.remove('is-selected'));
+          mode = 'blending';
+          blendStart = performance.now();
+        }
+      }, INACTIVITY_MS);
+    }
+
+    // ---- Drag/swipe with momentum — mouse AND touch ------------------------
+    let dragStartX = 0, dragStartOffset = 0, dragLastX = 0, dragLastT = 0, dragV = 0;
+    let isMouseDragging = false;
+
+    function dragStart(clientX) {
+      window.clearTimeout(resumeTimer);
+      mode = 'dragging';
+      velocity = 0;
+      dragStartX = clientX;
+      dragLastX = clientX;
+      dragStartOffset = offset;
+      dragLastT = performance.now();
+      dragV = 0;
+    }
+
+    function dragMove(clientX) {
+      if (mode !== 'dragging') return;
+      const dx = clientX - dragStartX;
+      offset = dragStartOffset - dx / SLOT_SPACING;
+      const now = performance.now();
+      const dt = now - dragLastT || 16;
+      dragV = (dragLastX - clientX) / dt / SLOT_SPACING; // slots per ms
+      dragLastX = clientX;
+      dragLastT = now;
+    }
+
+    function dragEnd() {
+      if (mode !== 'dragging') return;
+      mode = 'momentum';
+      velocity = dragV * 13;
+      scheduleAutoResume();
+    }
+
+    carousel.addEventListener('touchstart', (e) => dragStart(e.touches[0].clientX), { passive: true });
+    carousel.addEventListener('touchmove', (e) => dragMove(e.touches[0].clientX), { passive: true });
+    carousel.addEventListener('touchend', dragEnd);
+
+    carousel.addEventListener('mousedown', (e) => {
+      isMouseDragging = true;
+      dragStart(e.clientX);
+    });
+    window.addEventListener('mousemove', (e) => {
+      if (!isMouseDragging) return;
+      dragMove(e.clientX);
+    });
+    window.addEventListener('mouseup', () => {
+      if (!isMouseDragging) return;
+      isMouseDragging = false;
+      dragEnd();
+    });
+
+    // Respect reduced-motion: render once at rest, no continuous roll.
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      if (rafId) cancelAnimationFrame(rafId);
+      mode = 'paused';
+      render();
+    }
+  }
+
+  /* =========================================================================
+     SECTION 5: LOCATION
+  ========================================================================= */
+  function initLocationSection() {
+    document.getElementById('location-heading-title').textContent = CONFIG.location.heading;
+    document.getElementById('location-heading-sub').textContent = CONFIG.location.subheading;
+    document.getElementById('location-venue-name').textContent = CONFIG.location.venueName;
+    document.getElementById('location-address').textContent = CONFIG.location.address;
+    document.getElementById('location-closing').textContent = CONFIG.location.closingQuote;
+    document.getElementById('location-maps-btn').href = CONFIG.location.mapsUrl;
+
+    const photo = document.getElementById('location-venue-photo');
+    photo.src = CONFIG.location.venuePhoto;
+    photo.addEventListener('error', () => {
+      console.error('[Location] Venue photo failed to load:', CONFIG.location.venuePhoto);
+    });
+
+    initVenueLightbox();
+  }
+
+  /* -------------------------------------------------------------------------
+     VENUE PHOTO LIGHTBOX
+     - Opens with a genuine "grow from the thumbnail" animation: captures
+       the thumbnail's exact screen rect, positions the lightbox image
+       there first, then animates it to the centered stage size — this is
+       what makes it read as "Apple product style" rather than a generic
+       fade-in modal.
+     - Backdrop blurs/darkens in over the same beat.
+     - Pinch-to-zoom (two-finger) and pan-when-zoomed (one-finger) are
+       hand-rolled touch handlers; double-tap toggles 1x/2.5x as an extra
+       affordance.
+     - Closes via the × button, clicking the backdrop, or Escape.
+  ------------------------------------------------------------------------- */
+  function initVenueLightbox() {
+    const trigger  = document.getElementById('location-photo-trigger');
+    const photo    = document.getElementById('location-venue-photo');
+    const lightbox = document.getElementById('location-lightbox');
+    const backdrop = lightbox.querySelector('.location-lightbox-backdrop');
+    const stage    = document.getElementById('location-lightbox-stage');
+    const lbImg    = document.getElementById('location-lightbox-img');
+    const closeBtn = document.getElementById('location-lightbox-close');
+
+    let zoomScale = 1, panX = 0, panY = 0;
+    let isOpen = false;
+
+    function currentTransform() {
+      return `translate3d(${panX}px, ${panY}px, 0) scale(${zoomScale})`;
+    }
+
+    function openLightbox() {
+      if (isOpen) return;
+      isOpen = true;
+      lbImg.src = photo.src;
+      zoomScale = 1; panX = 0; panY = 0;
+
+      const thumbRect = trigger.getBoundingClientRect();
+      const frameRect = document.getElementById('app-frame').getBoundingClientRect();
+
+      lightbox.classList.add('is-open');
+      lightbox.setAttribute('aria-hidden', 'false');
+
+      // Force layout so the browser registers the "start" state before we
+      // animate to the "end" state (required for the transition to run).
+      requestAnimationFrame(() => {
+        const stageRect = stage.getBoundingClientRect();
+
+        // Compute the transform that would make the full-size stage image
+        // exactly overlay the thumbnail's original position/size.
+        const scaleX = thumbRect.width / stageRect.width;
+        const scaleY = thumbRect.height / stageRect.height;
+        const startScale = Math.max(0.05, Math.min(scaleX, scaleY));
+        const startX = (thumbRect.left + thumbRect.width / 2) - (stageRect.left + stageRect.width / 2);
+        const startY = (thumbRect.top + thumbRect.height / 2) - (stageRect.top + stageRect.height / 2);
+
+        lbImg.style.transition = 'none';
+        lbImg.style.transform = `translate3d(${startX}px, ${startY}px, 0) scale(${startScale})`;
+        // Next frame: animate to identity (centered, full size) — the
+        // "grow from thumbnail" zoom-open.
+        requestAnimationFrame(() => {
+          lbImg.style.transition = '';
+          lbImg.style.transform = 'translate3d(0,0,0) scale(1)';
+          lightbox.classList.add('is-visible');
+        });
+      });
+    }
+
+    function closeLightbox() {
+      if (!isOpen) return;
+      isOpen = false;
+      lightbox.classList.remove('is-visible');
+
+      const thumbRect = trigger.getBoundingClientRect();
+      const stageRect = stage.getBoundingClientRect();
+      const scaleX = thumbRect.width / stageRect.width;
+      const scaleY = thumbRect.height / stageRect.height;
+      const endScale = Math.max(0.05, Math.min(scaleX, scaleY));
+      const endX = (thumbRect.left + thumbRect.width / 2) - (stageRect.left + stageRect.width / 2);
+      const endY = (thumbRect.top + thumbRect.height / 2) - (stageRect.top + stageRect.height / 2);
+
+      lbImg.style.transform = `translate3d(${endX}px, ${endY}px, 0) scale(${endScale})`;
+
+      window.setTimeout(() => {
+        lightbox.classList.remove('is-open');
+        lightbox.setAttribute('aria-hidden', 'true');
+        zoomScale = 1; panX = 0; panY = 0;
+        lbImg.style.transform = 'translate3d(0,0,0) scale(1)';
+      }, 460);
+    }
+
+    trigger.addEventListener('click', openLightbox);
+    trigger.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openLightbox(); }
+    });
+    closeBtn.addEventListener('click', closeLightbox);
+    backdrop.addEventListener('click', closeLightbox);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen) closeLightbox();
+    });
+
+    // ---- Pinch-to-zoom + pan (touch) --------------------------------------
+    let pinchStartDist = 0, pinchStartScale = 1;
+    let panStartX = 0, panStartY = 0, panPointerStartX = 0, panPointerStartY = 0;
+    let lastTapTime = 0;
+
+    function dist(t0, t1) {
+      return Math.hypot(t1.clientX - t0.clientX, t1.clientY - t0.clientY);
+    }
+
+    stage.addEventListener('touchstart', (e) => {
+      if (e.touches.length === 2) {
+        pinchStartDist = dist(e.touches[0], e.touches[1]);
+        pinchStartScale = zoomScale;
+      } else if (e.touches.length === 1) {
+        panPointerStartX = e.touches[0].clientX;
+        panPointerStartY = e.touches[0].clientY;
+        panStartX = panX;
+        panStartY = panY;
+
+        // Double-tap toggles zoom
+        const now = Date.now();
+        if (now - lastTapTime < 300) {
+          zoomScale = zoomScale > 1.3 ? 1 : 2.5;
+          panX = 0; panY = 0;
+          lbImg.style.transform = currentTransform();
+        }
+        lastTapTime = now;
+      }
+    }, { passive: true });
+
+    stage.addEventListener('touchmove', (e) => {
+      lbImg.style.transition = 'none';
+      if (e.touches.length === 2) {
+        const d = dist(e.touches[0], e.touches[1]);
+        zoomScale = Math.max(1, Math.min(4, pinchStartScale * (d / pinchStartDist)));
+        lbImg.style.transform = currentTransform();
+      } else if (e.touches.length === 1 && zoomScale > 1) {
+        panX = panStartX + (e.touches[0].clientX - panPointerStartX);
+        panY = panStartY + (e.touches[0].clientY - panPointerStartY);
+        lbImg.style.transform = currentTransform();
+      }
+    }, { passive: true });
+
+    stage.addEventListener('touchend', () => {
+      lbImg.style.transition = '';
+      if (zoomScale < 1.02) { zoomScale = 1; panX = 0; panY = 0; lbImg.style.transform = currentTransform(); }
+    });
+  }
+
+  /* =========================================================================
+     BACKGROUND MUSIC
+     - Starts the moment "Tap to Open" is pressed (same user gesture, so
+       browser autoplay policies allow it).
+     - Floating top-right button fades in at that point, letting the guest
+       pause/resume at any time. Ring glow only pulses while playing.
+  ========================================================================= */
+  function initMusic() {
+    const music  = document.getElementById('bg-music');
+    const toggle = document.getElementById('music-toggle');
+
+    music.addEventListener('error', () => {
+      console.error('[Music] Background music failed to load. Check that this file exists:', CONFIG.music.src);
+    });
+
+    toggle.addEventListener('click', () => {
+      if (music.paused) {
+        music.play().catch(() => {});
+      } else {
+        music.pause();
+      }
+    });
+
+    music.addEventListener('play',  () => toggle.classList.remove('is-paused'));
+    music.addEventListener('pause', () => toggle.classList.add('is-paused'));
+
+    // Exposed so the splash screen's tap handler can trigger this on
+    // the user's initial gesture.
+    window.startBackgroundMusic = function () {
+      toggle.classList.add('is-active');
+      music.play().catch(() => {
+        // Some browsers may still block it — button remains visible
+        // so the guest can start it manually with one tap.
+      });
+    };
+  }
+</script>
+
+</body>
+</html>
