@@ -242,57 +242,8 @@
   }
 
   /* =======================================================================
-     HEART TEXT OVERLAY
-     Positioned over the heart shape in the splash video. The heart sits
-     roughly 40% down from the top, centered horizontally, in the source
-     footage — and since the video is cropped only on the sides (not top/
-     bottom) by object-fit:cover, that vertical position maps directly
-     onto the frame regardless of screen size. Shown/hidden via JS timed
-     to match the heart's own appearance and disappearance in the video.
+     (heart-text removed — names no longer shown inside the door video)
   ======================================================================= */
-  #heart-text {
-    position: absolute;
-    top: 43.5%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 34%;
-    max-width: 165px;
-    z-index: 2;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1px;
-    text-align: center;
-    pointer-events: none;
-
-    opacity: 0;
-    transition: opacity 0.5s var(--ease-soft);
-  }
-
-  #heart-text.is-visible {
-    opacity: 1;
-  }
-
-  .heart-text-name {
-    font-family: var(--font-heading);
-    font-style: italic;
-    font-size: clamp(14px, 4.8cqw, 19px);
-    color: #fff6e6;
-    letter-spacing: 0.02em;
-    line-height: 1.15;
-    text-shadow: 0 1px 6px rgba(122, 31, 36, 0.55), 0 0 14px rgba(255, 224, 168, 0.35);
-  }
-
-  .heart-text-weds {
-    font-family: var(--font-body);
-    font-style: italic;
-    font-size: clamp(8.5px, 2.5cqw, 10.5px);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    color: #f6dfae;
-    opacity: 0.9;
-    margin: 1px 0;
-  }
   #tap-button {
     position: absolute;
     left: 50%;
@@ -307,62 +258,77 @@
     z-index: 10;
   }
 
-  #tap-button .tap-button-ring {
+  #tap-button .tap-luxury-ring {
     position: relative;
-    width: 96px;
-    height: 96px;
+    width: 100px;
+    height: 100px;
     display: flex;
     align-items: center;
     justify-content: center;
     transition: transform 0.12s ease-out;
   }
 
-  #tap-button:active .tap-button-ring {
+  #tap-button:active .tap-luxury-ring {
     transform: scale(0.9);
   }
 
-  #tap-button .tap-button-ring img {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
+  /* Slowly rotating dashed gold ring — a genuine luxury "shimmer" detail,
+     built with SVG/CSS only, no image asset needed. */
+  .tap-ring-svg {
     position: absolute;
     inset: 0;
-    z-index: 2;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    animation: tapRingRotate 8s linear infinite;
   }
 
-  /* Soft ambient glow behind the gold button */
-  #tap-button .tap-button-ring::before {
+  @keyframes tapRingRotate {
+    to { transform: rotate(360deg); }
+  }
+
+  /* Soft ambient glow behind the button */
+  #tap-button .tap-luxury-ring::before {
     content: '';
     position: absolute;
     inset: -16px;
     border-radius: 50%;
     background: radial-gradient(circle, rgba(232, 213, 163, 0.55) 0%, rgba(232, 213, 163, 0) 70%);
     animation: glowPulse 2.4s var(--ease-premium) infinite;
-    z-index: 1;
+    z-index: 0;
   }
 
-  /* Crisp glowing ring outline that pulses around the button border */
-  #tap-button .tap-button-ring::after {
-    content: '';
-    position: absolute;
-    inset: -3px;
-    border-radius: 50%;
-    border: 1px solid var(--color-gold-light);
-    animation: ringGlow 2.4s var(--ease-premium) infinite;
-    z-index: 1;
-  }
-
-  /* "TAP TO OPEN" sits INSIDE the ring, centered on the cream circle */
-  #tap-button .tap-button-label {
+  /* Glassmorphism inner circle */
+  .tap-luxury-inner {
     position: relative;
-    z-index: 3;
-    font-family: var(--font-body);
-    font-size: 10.5px;
-    line-height: 1.5;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    z-index: 2;
+    width: 74px;
+    height: 74px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 252, 245, 0.5);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    border: 1px solid rgba(232, 213, 163, 0.6);
+    box-shadow: 0 4px 16px rgba(74, 61, 42, 0.25), inset 0 1px 0 rgba(255,255,255,0.5);
+    animation: tapInnerGlow 2.4s var(--ease-premium) infinite;
+  }
+
+  @keyframes tapInnerGlow {
+    0%, 100% { box-shadow: 0 4px 16px rgba(74, 61, 42, 0.25), inset 0 1px 0 rgba(255,255,255,0.5), 0 0 0 0 rgba(232, 213, 163, 0.4); }
+    50%      { box-shadow: 0 4px 20px rgba(74, 61, 42, 0.32), inset 0 1px 0 rgba(255,255,255,0.5), 0 0 0 6px rgba(232, 213, 163, 0); }
+  }
+
+  /* "TAP TO OPEN" — elegant italic serif, matching the site's premium type */
+  .tap-luxury-label {
+    font-family: var(--font-heading);
+    font-style: italic;
+    font-size: 12px;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
     color: var(--color-gold-deep);
-    font-weight: 500;
     text-align: center;
     pointer-events: none;
   }
@@ -408,6 +374,17 @@
     pointer-events: none;
     z-index: 3;
     transition: opacity 1.2s var(--ease-soft);
+  }
+
+  /* Fast, clean exit when tapped — the video starts playing underneath
+     immediately, so a slow fade here caused a visible double-exposure
+     blend between the quote and the door video. A slight scale + blur
+     gives it a deliberate cinematic exit rather than a plain fade. */
+  #quote-overlay.is-leaving {
+    transition: opacity 0.4s ease-out, transform 0.4s ease-out, filter 0.4s ease-out;
+    opacity: 0 !important;
+    transform: scale(1.04);
+    filter: blur(6px);
   }
 
   #quote-overlay.is-visible {
@@ -462,6 +439,55 @@
     text-align: center;
     color: #fbf3e2;
     max-width: 460px;
+  }
+
+  /* "Arjun weds Meghana" — appears after the quote finishes. Uses the
+     same elegant script font as the Hero section's couple names
+     (Tangerine) for a more distinctive, stylish look than a plain serif,
+     with a slow "breathing" pulse rather than sitting static. */
+  .quote-names {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 22px;
+    opacity: 0;
+    transform: scale(0.96);
+    transition: opacity 1s var(--ease-soft), transform 1s var(--ease-soft);
+  }
+
+  .quote-names.is-shown {
+    opacity: 1;
+    transform: scale(1);
+    animation: quoteNamesBreathe 4s var(--ease-premium) 1s infinite;
+  }
+
+  @keyframes quoteNamesBreathe {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50%      { transform: scale(1.035); opacity: 0.88; }
+  }
+
+  .quote-names span:not(.quote-names-weds) {
+    font-family: var(--font-tangerine);
+    font-weight: 700;
+    font-size: clamp(30px, 8.5cqw, 42px);
+    color: #fff6e6;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.45);
+  }
+
+  .quote-names-weds {
+    font-family: var(--font-body);
+    font-style: italic;
+    font-size: clamp(12px, 3.4cqw, 15px);
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #f0d9a8;
+    opacity: 0.85;
+    align-self: center;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .quote-names.is-shown { animation: none !important; }
   }
 
   /* Each word is wrapped in a span by JS and fades/lifts in individually */
@@ -752,13 +778,8 @@
     font-size: clamp(34px, 11cqw, 50px);
     letter-spacing: 0.02em;
     line-height: 1;
-    /* Premium gold gradient text fill */
-    background: var(--gold-text-gradient);
-    -webkit-background-clip: text;
-    background-clip: text;
-    -webkit-text-fill-color: transparent;
-    color: transparent;
-    filter: drop-shadow(0 2px 4px rgba(74, 61, 42, 0.35));
+    color: #1a1a1a;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.15);
   }
 
   .hero-names-row .hero-rings-icon {
@@ -832,6 +853,7 @@
     width: 74%;
     max-width: 280px;
     aspect-ratio: 852 / 348;
+    margin-top: 46px;
     filter: drop-shadow(0 6px 14px rgba(74, 61, 42, 0.28));
   }
 
@@ -1926,19 +1948,21 @@
 
       <div id="splash-vignette"></div>
 
-      <!-- Names positioned inside the heart shape in the video. Faded
-           in/out via JS timed to match the heart's appearance and
-           disappearance (it vanishes once the doors begin opening). -->
-      <div id="heart-text">
-        <span class="heart-text-name" id="heart-groom-name">Arjun</span>
-        <span class="heart-text-weds">weds</span>
-        <span class="heart-text-name" id="heart-bride-name">Meghana</span>
-      </div>
-
       <button id="tap-button" aria-label="Tap to open invitation">
-        <span class="tap-button-ring">
-          <img src="assets/images/buttons/tap-to-open.png" alt="" />
-          <span class="tap-button-label">Tap to<br>Open</span>
+        <span class="tap-luxury-ring">
+          <svg class="tap-ring-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <circle cx="50" cy="50" r="47" fill="none" stroke="url(#tapGoldGrad)" stroke-width="1.4" stroke-dasharray="3 5"/>
+            <defs>
+              <linearGradient id="tapGoldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#f7e6b0"/>
+                <stop offset="50%" stop-color="#b8964f"/>
+                <stop offset="100%" stop-color="#8a6c33"/>
+              </linearGradient>
+            </defs>
+          </svg>
+          <span class="tap-luxury-inner">
+            <span class="tap-luxury-label">Tap to<br>Open</span>
+          </span>
         </span>
       </button>
 
@@ -1947,6 +1971,11 @@
         <div id="quote-scrim"></div>
         <div class="quote-inner">
           <p id="quote-text" class="quote-text"><!-- words injected by JS --></p>
+          <div id="quote-names" class="quote-names">
+            <span id="quote-groom-name"></span>
+            <span class="quote-names-weds">weds</span>
+            <span id="quote-bride-name"></span>
+          </div>
         </div>
       </div>
 
@@ -2372,10 +2401,6 @@
      (Kept isolated so future sections just add their own init function.)
   ========================================================================= */
   function initSplashContent() {
-    // Names shown inside the heart during the splash video
-    document.getElementById('heart-groom-name').textContent = CONFIG.couple.groomName;
-    document.getElementById('heart-bride-name').textContent = CONFIG.couple.brideName;
-
     // Background photo behind the quote — driven by CONFIG so swapping
     // clients only ever requires editing CONFIG, never the markup.
     document.getElementById('quote-bg-photo').src = CONFIG.splash.quotePhotoSrc;
@@ -2390,6 +2415,10 @@
     quoteEl.innerHTML = words
       .map((word, i) => `<span class="quote-word" style="transition-delay:${(i * stepMs / 1000).toFixed(2)}s">${word}</span>`)
       .join(' ');
+
+    // "Arjun weds Meghana" below the quote
+    document.getElementById('quote-groom-name').textContent = CONFIG.couple.groomName;
+    document.getElementById('quote-bride-name').textContent = CONFIG.couple.brideName;
   }
 
   /* =========================================================================
@@ -2409,15 +2438,10 @@
     const video     = document.getElementById('splash-video');
     const tapButton = document.getElementById('tap-button');
     const quoteOv   = document.getElementById('quote-overlay');
-    const heartText = document.getElementById('heart-text');
 
     // ---- Asset load diagnostics -----------------------------------------
     video.addEventListener('error', () => {
       console.error('[Splash] Video failed to load. Check that this file exists:', CONFIG.splash.videoSrc);
-    });
-    const tapImg = tapButton.querySelector('img');
-    tapImg.addEventListener('error', () => {
-      console.error('[Splash] Tap button image failed to load. Check that this file exists:', CONFIG.splash.tapButtonSrc);
     });
     document.getElementById('quote-bg-photo').addEventListener('error', () => {
       console.error('[Splash] Quote background photo failed to load. Check that this file exists:', CONFIG.splash.quotePhotoSrc);
@@ -2431,6 +2455,14 @@
       });
     }, 300);
 
+    // "Arjun weds Meghana" appears right after the quote finishes its
+    // word-by-word reveal (300ms start delay + the full stagger duration
+    // + a beat for the last word's own fade-in to complete).
+    const quoteNames = document.getElementById('quote-names');
+    window.setTimeout(() => {
+      quoteNames.classList.add('is-shown');
+    }, 300 + CONFIG.splash.quoteDurationMs + 500);
+
     let hasEntered = false;
 
     tapButton.addEventListener('click', () => {
@@ -2440,8 +2472,11 @@
       // Button disappears cleanly and permanently — no further action tied to it
       tapButton.classList.add('is-tapped');
 
-      // Quote screen fades out as the video takes over
+      // Quote screen fades out FAST as the video takes over — a slow
+      // fade here would overlap visibly with the already-playing video
+      // underneath (a jarring double-exposure blend).
       quoteOv.classList.remove('is-visible');
+      quoteOv.classList.add('is-leaving');
 
       video.currentTime = 0;
       video.muted = true; // required for guaranteed autoplay after gesture on some browsers
@@ -2453,11 +2488,6 @@
           transitionToHero();
         });
       }
-
-      // "Arjun weds Meghana" appears inside the video's heart shortly
-      // after it starts playing, then fades out as the doors begin to open.
-      window.setTimeout(() => heartText.classList.add('is-visible'), 300);
-      window.setTimeout(() => heartText.classList.remove('is-visible'), 1800);
 
       // Start background music on this same user gesture (required by
       // browser autoplay policies) and reveal the floating toggle button.
